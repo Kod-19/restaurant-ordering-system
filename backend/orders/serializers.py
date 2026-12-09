@@ -67,3 +67,33 @@ class PublicOrderSerializer(serializers.ModelSerializer):
             "created_at",
             "items",
         )
+
+
+class AdminOrderSerializer(serializers.ModelSerializer):
+    items = PublicOrderItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            "public_token",
+            "customer_name",
+            "customer_phone",
+            "order_type",
+            "delivery_address",
+            "delivery_fee_pesewas",
+            "subtotal_pesewas",
+            "total_pesewas",
+            "status",
+            "payment_status",
+            "paystack_reference",
+            "notes",
+            "created_at",
+            "items",
+        )
+
+
+class AdminOrderStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Order
+        fields = ("status",)
