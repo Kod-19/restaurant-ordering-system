@@ -1,0 +1,70 @@
+import { Link, NavLink } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { ShoppingBag } from "lucide-react";
+import { api } from "../api/client";
+import { useCart } from "../context/CartContext";
+
+export function Layout({ children }) {
+  const { itemCount } = useCart();
+  const { data: settings } = useQuery({
+    queryKey: ["settings"],
+    queryFn: api.getSettings,
+  });
+
+  const restaurantName = settings?.name || "Mama Esi's Kitchen";
+
+  return (
+    <div className="min-h-screen flex flex-col bg-bg text-text">
+      {settings && !settings.is_open && (
+        <div className="bg-surface-muted border-b px-4 py-2 text-center text-sm text-danger font-medium">
+          We are currently closed for online orders. Please check back later.
+        </div>
+      )}
+
+      <header className="bg-surface border-b sticky top-0 z-20">
+        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="font-semibold text-lg tracking-tight text-text">
+            {restaurantName}
+          </Link>
+
+          <nav className="flex items-center gap-2 sm:gap-4">
+            <NavLink
+              to="/menu"
+              className={({ isActive }) =>
+                `px-3 py-2 rounded-md text-sm font-medium ${
+                  isActive ? "bg-accent-subtle text-accent" : "text-text-muted hover:text-text"
+                }`
+              }
+            >
+              Menu
+            </NavLink>
+
+            <Link
+              to="/cart"
+              className="inline-flex items-center gap-2 px-3 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted"
+            >
+              <ShoppingBag className="w-4 h-4 text-accent" />
+              <span>Cart</span>
+              {itemCount > 0 && (
+                <span className="px-1.5 py-0.5 text-xs rounded bg-accent text-white">
+                  {itemCount}
+                </span>
+              )}
+            </Link>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+        {children}
+      </main>
+
+      <footer className="border-t bg-surface mt-12">
+        <div className="max-w-4xl mx-auto px-4 py-6 text-sm text-text-muted flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>{restaurantName} · Osu, Accra</span>
+          <span>Demo project by KD Studios</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
