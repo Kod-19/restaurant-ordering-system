@@ -27,16 +27,19 @@ export function Layout({ children }) {
       )}
 
       <header className="bg-surface border-b sticky top-0 z-20">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="font-semibold text-lg tracking-tight text-text">
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:h-16 sm:py-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+          <Link
+            to="/"
+            className="font-semibold text-base sm:text-lg tracking-tight text-text"
+          >
             {restaurantName}
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-4">
+          <nav className="grid grid-cols-3 gap-1 sm:flex sm:items-center sm:gap-3">
             <NavLink
               to="/menu"
               className={({ isActive }) =>
-                `px-3 py-2 rounded-md text-sm font-medium ${
+                `inline-flex items-center justify-center px-2 sm:px-3 min-h-[44px] rounded-md text-sm font-medium ${
                   isActive ? "bg-accent-subtle text-accent" : "text-text-muted hover:text-text"
                 }`
               }
@@ -48,7 +51,7 @@ export function Layout({ children }) {
               to="/orders"
               aria-label="My Orders"
               className={({ isActive }) =>
-                `inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-md text-sm font-medium ${
+                `inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 min-h-[44px] rounded-md text-sm font-medium ${
                   isActive
                     ? "bg-accent-subtle text-accent"
                     : "text-text-muted hover:text-text"
@@ -56,12 +59,13 @@ export function Layout({ children }) {
               }
             >
               <Clock3 className="w-4 h-4" />
-              <span className="hidden sm:inline">My Orders</span>
+            <span className="sm:hidden">Orders</span>
+            <span className="hidden sm:inline">My Orders</span>
             </NavLink>
 
             <Link
               to="/cart"
-              className="inline-flex items-center gap-2 px-3 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted"
+              className="inline-flex items-center justify-center gap-2 px-2 sm:px-3 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted"
             >
               <ShoppingBag className="w-4 h-4 text-accent" />
               <span>Cart</span>
@@ -75,7 +79,7 @@ export function Layout({ children }) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
         {children}
       </main>
 

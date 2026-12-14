@@ -20,18 +20,18 @@ export function AdminLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
       <header className="bg-surface border-b sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <Link to="/admin/orders" className="font-semibold text-base text-text">
               Kitchen Admin
             </Link>
-            <nav className="flex items-center gap-1 sm:gap-2">
+            <nav className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 sm:gap-2">
               {NAV_ITEMS.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `px-3 py-2 rounded-md text-sm font-medium ${
+                    `px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap ${
                       isActive
                         ? "bg-accent-subtle text-accent"
                         : "text-text-muted hover:text-text"
@@ -62,7 +62,7 @@ export function AdminLayout() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
         <Outlet />
       </main>
     </div>

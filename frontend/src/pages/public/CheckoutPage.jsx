@@ -141,7 +141,7 @@ export function CheckoutPage() {
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="md:col-span-3 bg-surface border rounded-lg p-5 space-y-4"
+          className="md:col-span-3 bg-surface border rounded-lg p-4 sm:p-5 space-y-4"
         >
           {submitError && (
             <div className="p-3 rounded-md bg-surface-muted border text-sm text-danger">
@@ -293,7 +293,7 @@ export function CheckoutPage() {
           </button>
         </form>
 
-        <aside className="md:col-span-2 bg-surface border rounded-lg p-5 h-fit space-y-4">
+        <aside className="md:col-span-2 bg-surface border rounded-lg p-4 sm:p-5 h-fit space-y-4">
           <h2 className="font-semibold text-text">Order summary</h2>
           <ul className="divide-y text-sm">
             {items.map((item) => (

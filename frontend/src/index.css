@@ -30,4 +30,29 @@
   *::after {
     border-color: var(--color-border);
   }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  p,
+  span,
+  a {
+    overflow-wrap: anywhere;
+  }
 }

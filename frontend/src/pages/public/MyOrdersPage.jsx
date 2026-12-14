@@ -65,7 +65,7 @@ export function MyOrdersPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-semibold">My Orders</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold">My Orders</h1>
           <p className="text-sm text-text-muted">
             Orders placed on this device, with live status updates.
           </p>
@@ -116,9 +116,9 @@ export function MyOrdersPage() {
                 className="bg-surface border rounded-lg p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-sm text-text-muted">Order #{order.id}</p>
-                    <h2 className="text-lg font-semibold mt-1">
+                    <h2 className="text-base sm:text-lg font-semibold mt-1">
                       {STATUS_LABELS[order.status] || order.status}
                     </h2>
                     <p className="text-sm text-text-muted">
@@ -126,8 +126,8 @@ export function MyOrdersPage() {
                       <span className="capitalize">{order.order_type}</span>
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-semibold">
+                  <div className="text-left sm:text-right">
+                    <p className="text-lg font-semibold">
                       {formatMoney(order.total_pesewas)}
                     </p>
                     <span

@@ -79,8 +79,8 @@ export function OrderDetailDrawer({ orderId, onClose }) {
       />
 
       <aside className="relative h-full w-full max-w-xl overflow-y-auto bg-bg shadow-xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b bg-surface px-5 py-4">
-          <h2 className="text-lg font-semibold">Order #{orderId}</h2>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b bg-surface px-4 sm:px-5 py-3 sm:py-4">
+          <h2 className="text-base font-semibold">Order #{orderId}</h2>
           <button
             type="button"
             aria-label="Close"
@@ -94,14 +94,14 @@ export function OrderDetailDrawer({ orderId, onClose }) {
         {isLoading || !order ? (
           <div className="p-5 text-text-muted">Loading order...</div>
         ) : (
-          <div className="p-5 space-y-5">
+          <div className="p-3 sm:p-5 space-y-4 sm:space-y-5">
             <section className="bg-surface border rounded-lg p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-sm text-text-muted">
                     {formatDateTime(order.created_at)}
                   </p>
-                  <h3 className="text-xl font-semibold mt-1">
+                  <h3 className="text-base font-semibold mt-1">
                     {order.customer_name}
                   </h3>
                   <p className="text-sm text-text-muted">
@@ -222,7 +222,7 @@ export function OrderDetailDrawer({ orderId, onClose }) {
                     {order.paystack_reference || "—"}
                   </span>
                 </p>
-                <p className="flex justify-between text-base font-semibold">
+                <p className="flex justify-between text-lg font-semibold">
                   <span>Total</span>
                   <span>{formatMoney(order.total_pesewas)}</span>
                 </p>

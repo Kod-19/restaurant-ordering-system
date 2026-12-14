@@ -143,18 +143,18 @@ export function AdminOrdersPage() {
         <title>Orders — Kitchen Admin</title>
       </Helmet>
 
-      <div className="flex flex-wrap items-start justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-semibold">Order Management</h1>
           <p className="text-sm text-text-muted">
             Manage active work and search complete order history.
           </p>
         </div>
-        <div className="flex gap-2 rounded-md border bg-surface p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-md border bg-surface p-1 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setTab("live")}
-            className={`px-4 min-h-[40px] rounded-md text-sm font-medium ${
+            className={`px-3 sm:px-4 min-h-[44px] rounded-md text-sm font-medium ${
               tab === "live"
                 ? "bg-accent text-white"
                 : "text-text-muted hover:text-text"
@@ -165,7 +165,7 @@ export function AdminOrdersPage() {
           <button
             type="button"
             onClick={() => setTab("history")}
-            className={`px-4 min-h-[40px] rounded-md text-sm font-medium ${
+            className={`px-3 sm:px-4 min-h-[44px] rounded-md text-sm font-medium ${
               tab === "history"
                 ? "bg-accent text-white"
                 : "text-text-muted hover:text-text"
@@ -224,7 +224,7 @@ export function AdminOrdersPage() {
               return (
                 <article
                   key={order.id}
-                  className={`bg-surface border rounded-lg p-5 flex flex-col justify-between gap-4 ${
+                  className={`bg-surface border rounded-lg p-4 sm:p-5 flex flex-col justify-between gap-3 ${
                     overdue ? "border-warning" : ""
                   }`}
                 >
@@ -235,16 +235,16 @@ export function AdminOrdersPage() {
                         onClick={() => setSelectedOrderId(order.id)}
                         className="text-left"
                       >
-                        <span className="font-semibold text-lg hover:underline">
+                        <span className="font-semibold text-base sm:text-lg hover:underline">
                           Order #{order.id}
                         </span>
-                        <span className="block text-sm text-text-muted">
+                        <span className="block text-xs sm:text-sm text-text-muted">
                           {order.customer_name} ·{" "}
                           <span className="capitalize">{order.order_type}</span>
                         </span>
                       </button>
                       <div className="text-right">
-                        <span className="inline-block px-2.5 py-1 rounded border bg-surface-muted text-xs font-medium uppercase">
+                        <span className="inline-block px-2 py-1 rounded border bg-surface-muted text-[11px] font-medium uppercase">
                           {order.status.replaceAll("_", " ")}
                         </span>
                         <p
@@ -258,24 +258,32 @@ export function AdminOrdersPage() {
                       </div>
                     </div>
 
-                    <ul className="border-t border-b py-2 my-3 space-y-1 text-sm">
-                      {order.items.map((item, index) => (
+                    <ul className="border-t border-b py-2 my-3 space-y-1 text-xs sm:text-sm">
+                      {order.items.slice(0, 2).map((item, index) => (
                         <li key={index} className="flex justify-between gap-2">
                           <span>
                             {item.quantity}x {item.name_snapshot}
                             {item.note ? ` (${item.note})` : ""}
                           </span>
-                          <span className="text-text-muted whitespace-nowrap">
+                          <span className="hidden sm:inline text-text-muted whitespace-nowrap">
                             {formatMoney(
                               item.unit_price_pesewas * item.quantity
                             )}
                           </span>
                         </li>
                       ))}
+                      {order.items.length > 2 && (
+                        <li className="text-text-muted">
+                          +{order.items.length - 2} more item
+                          {order.items.length - 2 === 1 ? "" : "s"}
+                        </li>
+                      )}
                     </ul>
-                    <div className="flex justify-between text-sm font-semibold">
+                    <div className="flex items-center justify-between">
                       <span>Total</span>
-                      <span>{formatMoney(order.total_pesewas)}</span>
+                      <span className="text-lg font-semibold">
+                        {formatMoney(order.total_pesewas)}
+                      </span>
                     </div>
                   </div>
 
@@ -467,7 +475,49 @@ export function AdminOrdersPage() {
                 )}
               </div>
 
-              <div className="overflow-x-auto bg-surface border rounded-lg">
+              <div className="md:hidden space-y-3">
+                {historyRows.map((order) => (
+                  <button
+                    key={order.id}
+                    type="button"
+                    onClick={() => setSelectedOrderId(order.id)}
+                    className="w-full bg-surface border rounded-lg p-4 text-left"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold">Order #{order.id}</p>
+                        <p className="text-xs text-text-muted truncate">
+                          {order.customer_name} · {order.customer_phone}
+                        </p>
+                      </div>
+                      <p className="text-base font-semibold whitespace-nowrap">
+                        {formatMoney(order.total_pesewas)}
+                      </p>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="px-2 py-1 rounded border bg-surface-muted font-medium">
+                        {STATUS_LABELS[order.status] || order.status}
+                      </span>
+                      <span className="text-text-muted uppercase">
+                        {order.payment_status}
+                      </span>
+                      <span className="text-text-muted capitalize">
+                        {order.order_type}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-text-muted">
+                      {formatDateTime(order.created_at)}
+                    </p>
+                  </button>
+                ))}
+                {historyRows.length === 0 && (
+                  <div className="bg-surface border rounded-lg p-8 text-center text-text-muted">
+                    No orders match these filters.
+                  </div>
+                )}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto bg-surface border rounded-lg">
                 <table className="w-full min-w-[900px] text-sm">
                   <thead className="border-b bg-surface-muted">
                     <tr>

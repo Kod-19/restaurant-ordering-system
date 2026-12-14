@@ -23,14 +23,14 @@ export function AdminSalesPage() {
         <title>Sales Summary — Kitchen Admin</title>
       </Helmet>
 
-      <h1 className="text-2xl font-semibold text-text mb-6">Sales Summary</h1>
+      <h1 className="text-xl sm:text-2xl font-semibold text-text mb-6">Sales Summary</h1>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-        <div className="bg-surface border rounded-lg p-5">
+        <div className="bg-surface border rounded-lg p-4 sm:p-5">
           <p className="text-sm text-text-muted">Today&apos;s Paid Orders</p>
           <p className="text-3xl font-semibold mt-1">{data.today.orders_count}</p>
         </div>
-        <div className="bg-surface border rounded-lg p-5">
+        <div className="bg-surface border rounded-lg p-4 sm:p-5">
           <p className="text-sm text-text-muted">Today&apos;s Revenue</p>
           <p className="text-3xl font-semibold mt-1">
             {formatMoney(data.today.revenue_pesewas)}
@@ -39,7 +39,7 @@ export function AdminSalesPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <section className="bg-surface border rounded-lg p-5">
+        <section className="bg-surface border rounded-lg p-4 sm:p-5">
           <h2 className="font-semibold mb-3">Last 7 Days</h2>
           {data.daily.length === 0 ? (
             <p className="text-sm text-text-muted">No paid orders yet.</p>
@@ -59,7 +59,7 @@ export function AdminSalesPage() {
           )}
         </section>
 
-        <section className="bg-surface border rounded-lg p-5">
+        <section className="bg-surface border rounded-lg p-4 sm:p-5">
           <h2 className="font-semibold mb-3">Top Items (7 Days)</h2>
           {data.top_items.length === 0 ? (
             <p className="text-sm text-text-muted">No items sold yet.</p>

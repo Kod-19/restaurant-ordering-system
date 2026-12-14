@@ -59,7 +59,7 @@ export function AdminSettingsPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="max-w-lg bg-surface border rounded-lg p-6 space-y-4"
+        className="max-w-lg bg-surface border rounded-lg p-4 sm:p-6 space-y-4"
       >
         <h1 className="text-xl font-semibold">Restaurant Settings</h1>
 

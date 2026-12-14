@@ -24,11 +24,11 @@ export function HomePage() {
         <title>Mama Esi&apos;s Kitchen — Order Online</title>
       </Helmet>
 
-      <section className="bg-surface border rounded-lg p-6 sm:p-8 mb-8">
+      <section className="bg-surface border rounded-lg p-4 sm:p-6 lg:p-8 mb-8">
         <p className="text-sm text-accent font-medium mb-2">
           Osu, Accra · Freshly prepared daily
         </p>
-        <h1 className="text-2xl sm:text-3xl font-semibold text-text mb-3">
+        <h1 className="text-xl sm:text-3xl font-semibold text-text mb-3">
           Order Ghanaian favourites for delivery or pickup
         </h1>
         <p className="text-text-muted max-w-xl mb-6">

@@ -25,8 +25,8 @@ export function AdminMenuPage() {
         <title>Menu Management — Kitchen Admin</title>
       </Helmet>
 
-      <div className="flex items-center justify-between gap-4 mb-6">
-        <h1 className="text-2xl font-semibold text-text">Menu Items</h1>
+      <div className="flex items-center justify-between gap-3 mb-6">
+        <h1 className="text-xl sm:text-2xl font-semibold text-text">Menu Items</h1>
         <Link
           to="/admin/menu/new"
           className="inline-flex items-center justify-center px-4 min-h-[44px] rounded-md bg-accent text-white text-sm font-medium hover:bg-accent-hover"
@@ -42,7 +42,7 @@ export function AdminMenuPage() {
           {(items || []).map((item) => (
             <div
               key={item.id}
-              className="p-4 flex flex-wrap items-center justify-between gap-4"
+              className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
             >
               <div>
                 <p className="font-medium text-text">{item.name}</p>
@@ -52,7 +52,7 @@ export function AdminMenuPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() =>

@@ -30,15 +30,15 @@ export function CartPage() {
         <div className="space-y-4">
           {items.map((item) => (
             <div key={item.id} className="bg-surface border rounded-lg p-4 space-y-3">
-              <div className="flex items-start justify-between gap-4">
-                <div>
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                <div className="min-w-0">
                   <h2 className="font-medium text-text">{item.name}</h2>
                   <p className="text-sm text-text-muted">
                     {formatMoney(item.price_pesewas)} each
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 self-start">
                   <div className="inline-flex items-center border rounded-md bg-surface">
                     <button
                       type="button"
@@ -88,7 +88,7 @@ export function CartPage() {
             </div>
           ))}
 
-          <div className="bg-surface border rounded-lg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="bg-surface border rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-sm text-text-muted">Subtotal</p>
               <p className="text-xl font-semibold text-text">
@@ -96,7 +96,7 @@ export function CartPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-3">
+            <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3">
               <Link
                 to="/menu"
                 className="inline-flex items-center justify-center px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted"
