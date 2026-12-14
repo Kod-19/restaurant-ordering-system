@@ -5,8 +5,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Helmet } from "react-helmet-async";
+import { Smartphone } from "lucide-react";
 import { api } from "../../api/client";
 import { useCart } from "../../context/CartContext";
+import {
+  clearCustomerDetails,
+  loadCustomerDetails,
+  saveCustomerDetails,
+} from "../../lib/customerDetails";
 import { formatMoney } from "../../lib/formatMoney";
 
 const checkoutSchema = z
@@ -33,6 +39,7 @@ export function CheckoutPage() {
   const navigate = useNavigate();
   const { items, subtotalPesewas, clearCart } = useCart();
   const [submitError, setSubmitError] = useState("");
+  const [savedDetails, setSavedDetails] = useState(loadCustomerDetails);
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -43,14 +50,13 @@ export function CheckoutPage() {
     register,
     handleSubmit,
     watch,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(checkoutSchema),
     defaultValues: {
-      customer_name: "",
-      customer_phone: "",
+      ...savedDetails,
       order_type: "delivery",
-      delivery_address: "",
       notes: "",
     },
   });
@@ -59,6 +65,11 @@ export function CheckoutPage() {
   const deliveryFeePesewas =
     orderType === "delivery" ? settings?.delivery_fee_pesewas || 0 : 0;
   const totalPesewas = subtotalPesewas + deliveryFeePesewas;
+  const hasSavedDetails = Boolean(
+    savedDetails.customer_name ||
+      savedDetails.customer_phone ||
+      savedDetails.delivery_address
+  );
 
   if (items.length === 0) {
     return (
@@ -88,6 +99,8 @@ export function CheckoutPage() {
         })),
       };
       const order = await api.createOrder(payload);
+      const details = saveCustomerDetails(values);
+      setSavedDetails(details);
       clearCart();
       if (order.authorization_url) {
         window.location.href = order.authorization_url;
@@ -97,6 +110,22 @@ export function CheckoutPage() {
     } catch (err) {
       setSubmitError(err.message || "Could not place order.");
     }
+  };
+
+  const clearSavedDetails = () => {
+    clearCustomerDetails();
+    setSavedDetails({
+      customer_name: "",
+      customer_phone: "",
+      delivery_address: "",
+    });
+    reset({
+      customer_name: "",
+      customer_phone: "",
+      order_type: "delivery",
+      delivery_address: "",
+      notes: "",
+    });
   };
 
   return (
@@ -159,6 +188,19 @@ export function CheckoutPage() {
             )}
           </div>
 
+          {hasSavedDetails && (
+            <div className="flex items-center justify-between gap-3 rounded-md bg-surface-muted border px-3 py-2 text-xs text-text-muted">
+              <span>Your details are saved on this device.</span>
+              <button
+                type="button"
+                onClick={clearSavedDetails}
+                className="font-medium text-accent hover:text-accent-hover"
+              >
+                Clear
+              </button>
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="customer_phone"
@@ -217,6 +259,25 @@ export function CheckoutPage() {
               placeholder="Any delivery or kitchen instructions..."
               className="w-full px-3 py-2 border rounded-md bg-surface text-text"
             />
+          </div>
+
+          <div className="rounded-md border bg-accent-subtle p-4">
+            <div className="flex items-start gap-3">
+              <Smartphone className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+              <div>
+                <h2 className="text-sm font-semibold text-text">
+                  Mobile Money payment guide
+                </h2>
+                <ol className="mt-2 space-y-1 text-xs text-text-muted list-decimal pl-4">
+                  <li>Choose Mobile Money or Card on the secure Paystack page.</li>
+                  <li>Enter your MoMo phone number and approve the prompt.</li>
+                  <li>Keep this page open until Paystack redirects you back.</li>
+                </ol>
+                <p className="mt-2 text-xs text-text-muted">
+                  We never store your card or Mobile Money PIN.
+                </p>
+              </div>
+            </div>
           </div>
 
           <button

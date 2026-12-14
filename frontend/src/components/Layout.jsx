@@ -1,8 +1,9 @@
 import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ShoppingBag } from "lucide-react";
+import { MessageCircle, ShoppingBag } from "lucide-react";
 import { api } from "../api/client";
 import { useCart } from "../context/CartContext";
+import { createWhatsAppLink } from "../lib/whatsapp";
 
 export function Layout({ children }) {
   const { itemCount } = useCart();
@@ -12,6 +13,10 @@ export function Layout({ children }) {
   });
 
   const restaurantName = settings?.name || "Mama Esi's Kitchen";
+  const whatsappLink = createWhatsAppLink(
+    settings?.whatsapp_number,
+    `Hello! I'd like to place an order at ${restaurantName}.`
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
@@ -65,6 +70,19 @@ export function Layout({ children }) {
           <span>Demo project by KD Studios</span>
         </div>
       </footer>
+
+      {whatsappLink && (
+        <a
+          href={whatsappLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Order or ask for support on WhatsApp"
+          className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 min-h-[48px] px-4 rounded-full bg-success text-white font-medium shadow-lg hover:opacity-90"
+        >
+          <MessageCircle className="w-5 h-5" />
+          <span>WhatsApp</span>
+        </a>
+      )}
     </div>
   );
 }
