@@ -30,9 +30,12 @@ export function Layout({ children }) {
         <div className="max-w-4xl mx-auto px-3 sm:px-4 py-2 sm:h-16 sm:py-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
           <Link
             to="/"
-            className="font-semibold text-base sm:text-lg tracking-tight text-text"
+            className="group inline-flex flex-col items-start self-start mb-2 sm:mb-0"
           >
-            {restaurantName}
+            <span className="font-serif text-xl sm:text-2xl font-semibold tracking-tight text-text leading-tight">
+              {restaurantName}
+            </span>
+            <span className="mt-1.5 h-px w-10 bg-accent transition-all duration-200 group-hover:w-14" />
           </Link>
 
           <nav className="grid grid-cols-3 gap-1 sm:flex sm:items-center sm:gap-3">
@@ -59,8 +62,8 @@ export function Layout({ children }) {
               }
             >
               <Clock3 className="w-4 h-4" />
-            <span className="sm:hidden">Orders</span>
-            <span className="hidden sm:inline">My Orders</span>
+              <span className="sm:hidden">Orders</span>
+              <span className="hidden sm:inline">My Orders</span>
             </NavLink>
 
             <Link
@@ -79,14 +82,14 @@ export function Layout({ children }) {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6">
+      <main className="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 pt-5 sm:pt-6 pb-24 sm:pb-28">
         {children}
       </main>
 
       <footer className="border-t bg-surface mt-12">
-        <div className="max-w-4xl mx-auto px-4 py-6 text-sm text-text-muted flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>{restaurantName} · Osu, Accra</span>
-          <span>Demo project by KD Studios</span>
+        <div className="max-w-4xl mx-auto px-4 py-6 flex flex-col text-center text-sm text-text-muted">
+          <p>{restaurantName} · Osu, Accra</p>
+          <p>Demo project by KD Studios</p>
         </div>
       </footer>
 
@@ -96,10 +99,9 @@ export function Layout({ children }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Order or ask for support on WhatsApp"
-          className="fixed bottom-4 right-4 z-30 inline-flex items-center gap-2 min-h-[48px] px-4 rounded-full bg-success text-white font-medium shadow-lg hover:opacity-90"
+          className="fixed bottom-4 right-4 z-30 w-12 h-12 inline-flex items-center justify-center rounded-full bg-success text-white shadow-lg hover:opacity-90"
         >
           <MessageCircle className="w-5 h-5" />
-          <span>WhatsApp</span>
         </a>
       )}
     </div>

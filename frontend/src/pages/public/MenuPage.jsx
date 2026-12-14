@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { Minus, Plus, Utensils } from "lucide-react";
@@ -9,8 +8,7 @@ import { useCart } from "../../context/CartContext";
 
 export function MenuPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
-  const { items: cartItems, addItem, updateQuantity, itemCount, subtotalPesewas } =
-    useCart();
+  const { items: cartItems, addItem, updateQuantity } = useCart();
 
   const { data: categories, isLoading, error } = useQuery({
     queryKey: ["menu"],
@@ -175,19 +173,6 @@ export function MenuPage() {
         </div>
       )}
 
-      {itemCount > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 z-30 max-w-4xl mx-auto">
-          <Link
-            to="/cart"
-            className="flex items-center justify-between px-5 min-h-[52px] rounded-lg bg-accent text-white font-medium hover:bg-accent-hover"
-          >
-            <span>
-              View cart ({itemCount} {itemCount === 1 ? "item" : "items"})
-            </span>
-            <span>{formatMoney(subtotalPesewas)}</span>
-          </Link>
-        </div>
-      )}
     </>
   );
 }
