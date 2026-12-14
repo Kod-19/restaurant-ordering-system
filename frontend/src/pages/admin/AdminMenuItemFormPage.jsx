@@ -78,7 +78,7 @@ export function AdminMenuItemFormPage() {
   return (
     <>
       <Helmet>
-        <title>{isEdit ? "Edit Dish" : "New Dish"} — Kitchen Admin</title>
+        <title>{`${isEdit ? "Edit Dish" : "New Dish"} — Kitchen Admin`}</title>
       </Helmet>
 
       <div className="mb-4">

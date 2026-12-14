@@ -50,7 +50,7 @@ export function AdminOrderDetailPage() {
   return (
     <>
       <Helmet>
-        <title>Order #{order.id} — Kitchen Admin</title>
+        <title>{`Order #${order.id} — Kitchen Admin`}</title>
       </Helmet>
 
       <div className="mb-4">

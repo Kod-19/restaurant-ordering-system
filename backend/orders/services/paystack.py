@@ -10,7 +10,7 @@ PAYSTACK_INITIALIZE_URL = "https://api.paystack.co/transaction/initialize"
 
 def _placeholder_email(phone: str) -> str:
     digits = re.sub(r"[^0-9]", "", phone) or "customer"
-    return f"{digits}@orders.mamaesis.demo"
+    return f"customer-{digits}@example.com"
 
 
 def initialize_transaction(order) -> str | None:

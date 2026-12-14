@@ -64,7 +64,7 @@ export function OrderStatusPage() {
   return (
     <>
       <Helmet>
-        <title>Order #{order.id} — Mama Esi&apos;s Kitchen</title>
+        <title>{`Order #${order.id} — Mama Esi's Kitchen`}</title>
       </Helmet>
 
       <div className="max-w-2xl mx-auto space-y-6">

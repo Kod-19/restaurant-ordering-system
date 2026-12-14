@@ -1,14 +1,45 @@
 import hashlib
 import hmac
 import json
+from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock, patch
+
 import pytest
 from rest_framework.test import APIClient
 
 from orders.models import Order
+from orders.services.paystack import initialize_transaction
 
 
 def sign_payload(body: bytes, secret: str) -> str:
     return hmac.new(secret.encode("utf-8"), body, hashlib.sha512).hexdigest()
+
+
+@pytest.mark.django_db
+def test_initialize_transaction_uses_valid_placeholder_email(settings):
+    settings.PAYSTACK_SECRET_KEY = "sk_test_secret"
+    settings.FRONTEND_URL = "http://localhost:5173"
+    order = SimpleNamespace(
+        pk=1,
+        public_token="test-token",
+        total_pesewas=6500,
+        customer_phone="0241234567",
+        paystack_reference="MEK-1-testref",
+        order_type=Order.OrderType.PICKUP,
+    )
+    response = Mock()
+    response.json.return_value = {
+        "data": {"authorization_url": "https://checkout.paystack.com/test"}
+    }
+    client = MagicMock()
+    client.__enter__.return_value.post.return_value = response
+
+    with patch("orders.services.paystack.httpx.Client", return_value=client):
+        authorization_url = initialize_transaction(order)
+
+    assert authorization_url == "https://checkout.paystack.com/test"
+    payload = client.__enter__.return_value.post.call_args.kwargs["json"]
+    assert payload["email"] == "customer-0241234567@example.com"
 
 
 @pytest.mark.django_db
