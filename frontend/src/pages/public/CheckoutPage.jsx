@@ -14,6 +14,7 @@ import {
   saveCustomerDetails,
 } from "../../lib/customerDetails";
 import { formatMoney } from "../../lib/formatMoney";
+import { saveOrderToHistory } from "../../lib/customerOrderHistory";
 
 const checkoutSchema = z
   .object({
@@ -101,6 +102,7 @@ export function CheckoutPage() {
       const order = await api.createOrder(payload);
       const details = saveCustomerDetails(values);
       setSavedDetails(details);
+      saveOrderToHistory(order);
       clearCart();
       if (order.authorization_url) {
         window.location.href = order.authorization_url;

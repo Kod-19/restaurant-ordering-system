@@ -36,10 +36,37 @@ async function refreshAccessToken() {
     setStoredTokens(null);
     return null;
   }
+
   const data = await resp.json();
   const next = { ...tokens, access: data.access };
   setStoredTokens(next);
   return data.access;
+}
+
+async function adminBlobRequest(path) {
+  const tokens = getStoredTokens();
+  const makeHeaders = (accessToken) => ({
+    ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+  });
+
+  let response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: makeHeaders(tokens?.access),
+  });
+
+  if (response.status === 401 && tokens?.refresh) {
+    const newAccess = await refreshAccessToken();
+    if (newAccess) {
+      response = await fetch(`${API_BASE_URL}${path}`, {
+        headers: makeHeaders(newAccess),
+      });
+    }
+  }
+
+  if (!response.ok) {
+    throw new Error("Could not export order history.");
+  }
+
+  return response.blob();
 }
 
 async function adminRequest(path, options = {}) {
@@ -88,6 +115,12 @@ async function adminRequest(path, options = {}) {
 
 export const adminApi = {
   getOrders: (params = "") => adminRequest(`/admin/orders/${params}`),
+  getCustomerMetrics: (phone) =>
+    adminRequest(
+      `/admin/orders/customer-metrics/?phone=${encodeURIComponent(phone)}`
+    ),
+  exportOrders: (params = "") =>
+    adminBlobRequest(`/admin/orders/export/${params}`),
   getOrder: (id) => adminRequest(`/admin/orders/${id}/`),
   updateOrderStatus: (id, status) =>
     adminRequest(`/admin/orders/${id}/`, {

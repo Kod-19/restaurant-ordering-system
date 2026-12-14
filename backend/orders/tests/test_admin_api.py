@@ -4,7 +4,7 @@ from rest_framework.test import APIClient
 
 from core.models import RestaurantSettings
 from menu.models import Category, MenuItem
-from orders.models import Order, OrderItem
+from orders.models import Order, OrderItem, OrderStatusHistory
 
 
 @pytest.fixture
@@ -74,6 +74,76 @@ def test_admin_orders_board_and_status_update(admin_client):
     )
     assert patch_resp.status_code == 200
     assert patch_resp.data["status"] == Order.Status.PREPARING
+    assert patch_resp.data["status_history"][-1]["status"] == Order.Status.PREPARING
+    assert OrderStatusHistory.objects.filter(
+        order=active_order,
+        status=Order.Status.PREPARING,
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_admin_order_history_filters_pagination_export_and_metrics(admin_client):
+    first = Order.objects.create(
+        customer_name="Ama Mensah",
+        customer_phone="0241111111",
+        order_type=Order.OrderType.PICKUP,
+        subtotal_pesewas=6500,
+        total_pesewas=6500,
+        status=Order.Status.COMPLETED,
+        payment_status=Order.PaymentStatus.PAID,
+        paystack_reference="MEK-FIRST",
+    )
+    second = Order.objects.create(
+        customer_name="Kwame Mensah",
+        customer_phone="0242222222",
+        order_type=Order.OrderType.DELIVERY,
+        subtotal_pesewas=8500,
+        total_pesewas=10500,
+        status=Order.Status.PENDING_PAYMENT,
+        payment_status=Order.PaymentStatus.PAID,
+        paystack_reference="MEK-SECOND",
+    )
+    OrderItem.objects.create(
+        order=first,
+        name_snapshot="Jollof",
+        unit_price_pesewas=6500,
+        quantity=1,
+    )
+    OrderItem.objects.create(
+        order=second,
+        name_snapshot="Jollof",
+        unit_price_pesewas=8500,
+        quantity=1,
+    )
+
+    history_resp = admin_client.get(
+        "/api/admin/orders/?page=1&page_size=1&search=Ama&ordering=-created_at"
+    )
+    assert history_resp.status_code == 200
+    assert history_resp.data["count"] == 1
+    assert history_resp.data["results"][0]["id"] == first.id
+
+    attention_resp = admin_client.get(
+        "/api/admin/orders/?page=1&reconciliation=needs_attention"
+    )
+    assert attention_resp.status_code == 200
+    assert [item["id"] for item in attention_resp.data["results"]] == [second.id]
+
+    export_resp = admin_client.get(
+        "/api/admin/orders/export/?search=Kwame&status=pending_payment"
+    )
+    assert export_resp.status_code == 200
+    assert export_resp["Content-Type"] == "text/csv"
+    assert "Kwame Mensah" in export_resp.content.decode("utf-8")
+
+    metrics_resp = admin_client.get(
+        "/api/admin/orders/customer-metrics/?phone=0241111111"
+    )
+    assert metrics_resp.status_code == 200
+    assert metrics_resp.data["order_count"] == 1
+    assert metrics_resp.data["paid_order_count"] == 1
+    assert metrics_resp.data["total_spent_pesewas"] == 6500
+    assert metrics_resp.data["favorite_item"] == "Jollof"
 
 
 @pytest.mark.django_db

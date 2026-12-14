@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { MessageCircle, ShoppingBag } from "lucide-react";
+import { Clock3, MessageCircle, ShoppingBag } from "lucide-react";
 import { api } from "../api/client";
 import { useCart } from "../context/CartContext";
 import { createWhatsAppLink } from "../lib/whatsapp";
@@ -42,6 +42,21 @@ export function Layout({ children }) {
               }
             >
               Menu
+            </NavLink>
+
+            <NavLink
+              to="/orders"
+              aria-label="My Orders"
+              className={({ isActive }) =>
+                `inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-md text-sm font-medium ${
+                  isActive
+                    ? "bg-accent-subtle text-accent"
+                    : "text-text-muted hover:text-text"
+                }`
+              }
+            >
+              <Clock3 className="w-4 h-4" />
+              <span className="hidden sm:inline">My Orders</span>
             </NavLink>
 
             <Link

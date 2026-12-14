@@ -1,7 +1,7 @@
 import re
 from rest_framework import serializers
 
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderStatusHistory
 
 PHONE_RE = re.compile(r"^\+?[0-9\s\-]{7,20}$")
 
@@ -91,6 +91,21 @@ class AdminOrderSerializer(serializers.ModelSerializer):
             "created_at",
             "items",
         )
+
+
+class OrderStatusHistorySerializer(serializers.ModelSerializer):
+    changed_by = serializers.CharField(source="changed_by.username", read_only=True)
+
+    class Meta:
+        model = OrderStatusHistory
+        fields = ("status", "changed_by", "created_at")
+
+
+class AdminOrderDetailSerializer(AdminOrderSerializer):
+    status_history = OrderStatusHistorySerializer(many=True, read_only=True)
+
+    class Meta(AdminOrderSerializer.Meta):
+        fields = AdminOrderSerializer.Meta.fields + ("status_history",)
 
 
 class AdminOrderStatusSerializer(serializers.ModelSerializer):

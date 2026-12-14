@@ -8,6 +8,7 @@ import { MenuPage } from "./pages/public/MenuPage";
 import { CartPage } from "./pages/public/CartPage";
 import { CheckoutPage } from "./pages/public/CheckoutPage";
 import { OrderStatusPage } from "./pages/public/OrderStatusPage";
+import { MyOrdersPage } from "./pages/public/MyOrdersPage";
 
 const AdminLoginPage = lazy(() =>
   import("./pages/admin/AdminLoginPage").then((m) => ({
@@ -93,6 +94,14 @@ export default function App() {
             element={
               <Layout>
                 <OrderStatusPage />
+              </Layout>
+            }
+          />
+          <Route
+            path="/orders"
+            element={
+              <Layout>
+                <MyOrdersPage />
               </Layout>
             }
           />

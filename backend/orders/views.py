@@ -1,8 +1,12 @@
+import csv
+from datetime import date
 from datetime import timedelta
+from io import StringIO
 import json
 import secrets
+from django.core.paginator import EmptyPage, Paginator
 from django.db import transaction
-from django.db.models import Count, F, Sum
+from django.db.models import Count, F, Q, Sum
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -10,15 +14,16 @@ from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ParseError, ValidationError
 from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from core.models import RestaurantSettings
 from core.throttles import OrderCreateThrottle
-from .models import Order, OrderItem
+from .models import Order, OrderItem, OrderStatusHistory
 from .serializers import (
+    AdminOrderDetailSerializer,
     AdminOrderSerializer,
     AdminOrderStatusSerializer,
     OrderCreateSerializer,
@@ -26,6 +31,84 @@ from .serializers import (
 )
 from .services.paystack import initialize_transaction, verify_paystack_signature
 from .services.pricing import calculate_order_pricing
+
+
+ACTIVE_STATUSES = [
+    Order.Status.RECEIVED,
+    Order.Status.PREPARING,
+    Order.Status.READY,
+    Order.Status.OUT_FOR_DELIVERY,
+]
+
+
+def _parse_date(value, field_name):
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError as exc:
+        raise ParseError({field_name: "Use YYYY-MM-DD."}) from exc
+
+
+def _build_admin_order_queryset(request):
+    queryset = Order.objects.prefetch_related("items").all()
+    search = request.query_params.get("search", "").strip()
+    status_filter = request.query_params.get("status")
+    payment_status = request.query_params.get("payment_status")
+    order_type = request.query_params.get("order_type")
+    reconciliation = request.query_params.get("reconciliation")
+    date_from = _parse_date(request.query_params.get("date_from"), "date_from")
+    date_to = _parse_date(request.query_params.get("date_to"), "date_to")
+
+    if date_from and date_to and date_from > date_to:
+        raise ParseError({"date_from": "date_from cannot be after date_to."})
+
+    if search:
+        queryset = queryset.filter(
+            Q(id__icontains=search)
+            | Q(customer_name__icontains=search)
+            | Q(customer_phone__icontains=search)
+            | Q(paystack_reference__icontains=search)
+        )
+    if status_filter:
+        queryset = queryset.filter(status=status_filter)
+    if payment_status:
+        queryset = queryset.filter(payment_status=payment_status)
+    if order_type:
+        queryset = queryset.filter(order_type=order_type)
+    if date_from:
+        queryset = queryset.filter(created_at__date__gte=date_from)
+    if date_to:
+        queryset = queryset.filter(created_at__date__lte=date_to)
+
+    if reconciliation == "needs_attention":
+        queryset = queryset.filter(
+            Q(
+                payment_status=Order.PaymentStatus.PAID,
+                status=Order.Status.PENDING_PAYMENT,
+            )
+            | Q(
+                payment_status__in=[
+                    Order.PaymentStatus.UNPAID,
+                    Order.PaymentStatus.FAILED,
+                ],
+                status__in=ACTIVE_STATUSES,
+            )
+        )
+
+    ordering = request.query_params.get("ordering", "-created_at")
+    allowed_ordering = {
+        "created_at",
+        "-created_at",
+        "total_pesewas",
+        "-total_pesewas",
+        "id",
+        "-id",
+    }
+    if ordering not in allowed_ordering:
+        raise ParseError({"ordering": "Unsupported ordering value."})
+
+    return queryset.order_by(ordering)
 
 
 class OrderCreateView(APIView):
@@ -54,6 +137,10 @@ class OrderCreateView(APIView):
                 subtotal_pesewas=pricing.subtotal_pesewas,
                 total_pesewas=pricing.total_pesewas,
                 notes=data["notes"].strip(),
+            )
+            OrderStatusHistory.objects.create(
+                order=order,
+                status=order.status,
             )
             order.paystack_reference = f"MEK-{order.pk}-{secrets.token_hex(4)}"
             order.save(update_fields=["paystack_reference"])
@@ -127,10 +214,16 @@ class PaystackWebhookView(APIView):
                 return HttpResponse(status=400)
 
             if order.payment_status != Order.PaymentStatus.PAID:
+                previous_status = order.status
                 order.payment_status = Order.PaymentStatus.PAID
                 if order.status == Order.Status.PENDING_PAYMENT:
                     order.status = Order.Status.RECEIVED
                 order.save(update_fields=["payment_status", "status"])
+                if previous_status != order.status:
+                    OrderStatusHistory.objects.create(
+                        order=order,
+                        status=order.status,
+                    )
 
         return HttpResponse(status=200)
 
@@ -141,21 +234,40 @@ class AdminOrderListView(APIView):
     def get(self, request):
         qs = Order.objects.prefetch_related("items").all()
         active = request.query_params.get("active")
-        status_filter = request.query_params.get("status")
 
         if active == "true":
-            qs = qs.filter(
-                status__in=[
-                    Order.Status.RECEIVED,
-                    Order.Status.PREPARING,
-                    Order.Status.READY,
-                    Order.Status.OUT_FOR_DELIVERY,
-                ]
-            )
-        elif status_filter:
-            qs = qs.filter(status=status_filter)
+            qs = qs.filter(status__in=ACTIVE_STATUSES)
+            return Response(AdminOrderSerializer(qs[:100], many=True).data)
 
-        return Response(AdminOrderSerializer(qs[:100], many=True).data)
+        qs = _build_admin_order_queryset(request)
+        page = request.query_params.get("page")
+        if page is None:
+            return Response(AdminOrderSerializer(qs[:100], many=True).data)
+
+        try:
+            page_number = int(page)
+            page_size = int(request.query_params.get("page_size", "25"))
+        except ValueError as exc:
+            raise ParseError({"page": "Page values must be integers."}) from exc
+
+        if page_number < 1 or page_size < 1 or page_size > 100:
+            raise ParseError({"page_size": "Use a page size from 1 to 100."})
+
+        paginator = Paginator(qs, page_size)
+        try:
+            page_obj = paginator.page(page_number)
+        except EmptyPage as exc:
+            raise ParseError({"page": "Page does not exist."}) from exc
+
+        return Response(
+            {
+                "count": paginator.count,
+                "page": page_number,
+                "page_size": page_size,
+                "total_pages": paginator.num_pages,
+                "results": AdminOrderSerializer(page_obj.object_list, many=True).data,
+            }
+        )
 
 
 class AdminOrderDetailView(APIView):
@@ -163,14 +275,111 @@ class AdminOrderDetailView(APIView):
 
     def get(self, request, pk):
         order = get_object_or_404(Order.objects.prefetch_related("items"), pk=pk)
-        return Response(AdminOrderSerializer(order).data)
+        return Response(AdminOrderDetailSerializer(order).data)
 
     def patch(self, request, pk):
         order = get_object_or_404(Order.objects.prefetch_related("items"), pk=pk)
+        previous_status = order.status
         serializer = AdminOrderStatusSerializer(order, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
-        return Response(AdminOrderSerializer(order).data)
+        if previous_status != order.status:
+            OrderStatusHistory.objects.create(
+                order=order,
+                status=order.status,
+                changed_by=request.user,
+            )
+        return Response(AdminOrderDetailSerializer(order).data)
+
+
+class AdminOrderExportView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        queryset = _build_admin_order_queryset(request)
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(
+            [
+                "Order",
+                "Created",
+                "Customer",
+                "Phone",
+                "Type",
+                "Status",
+                "Payment",
+                "Total (pesewas)",
+                "Reference",
+                "Address",
+                "Notes",
+            ]
+        )
+        for order in queryset:
+            writer.writerow(
+                [
+                    order.id,
+                    order.created_at.isoformat(),
+                    order.customer_name,
+                    order.customer_phone,
+                    order.order_type,
+                    order.status,
+                    order.payment_status,
+                    order.total_pesewas,
+                    order.paystack_reference or "",
+                    order.delivery_address,
+                    order.notes,
+                ]
+            )
+
+        response = HttpResponse(output.getvalue(), content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="order-history.csv"'
+        return response
+
+
+class AdminCustomerMetricsView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        phone = request.query_params.get("phone", "").strip()
+        if not phone:
+            raise ParseError({"phone": "Phone number is required."})
+
+        orders = Order.objects.filter(customer_phone=phone)
+        paid_orders = orders.filter(payment_status=Order.PaymentStatus.PAID)
+        aggregate = paid_orders.aggregate(
+            total_spent_pesewas=Sum("total_pesewas"),
+            paid_order_count=Count("id"),
+        )
+        item_totals = (
+            OrderItem.objects.filter(order__customer_phone=phone)
+            .values("name_snapshot")
+            .annotate(quantity=Sum("quantity"))
+            .order_by("-quantity", "name_snapshot")
+            .first()
+        )
+        last_order = orders.order_by("-created_at").first()
+
+        return Response(
+            {
+                "phone": phone,
+                "order_count": orders.count(),
+                "paid_order_count": aggregate["paid_order_count"],
+                "total_spent_pesewas": aggregate["total_spent_pesewas"] or 0,
+                "last_order_at": last_order.created_at if last_order else None,
+                "favorite_item": item_totals["name_snapshot"] if item_totals else None,
+                "favorite_item_quantity": item_totals["quantity"] if item_totals else 0,
+                "recent_orders": [
+                    {
+                        "id": order.id,
+                        "created_at": order.created_at,
+                        "status": order.status,
+                        "payment_status": order.payment_status,
+                        "total_pesewas": order.total_pesewas,
+                    }
+                    for order in orders.prefetch_related("items")[:5]
+                ],
+            }
+        )
 
 
 class AdminSalesSummaryView(APIView):

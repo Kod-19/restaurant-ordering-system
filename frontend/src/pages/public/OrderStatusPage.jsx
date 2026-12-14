@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
@@ -5,6 +6,7 @@ import { Clock3, MessageCircle, RefreshCw } from "lucide-react";
 import { api } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
 import { createWhatsAppLink } from "../../lib/whatsapp";
+import { saveOrderToHistory } from "../../lib/customerOrderHistory";
 
 const STATUS_LABELS = {
   pending_payment: "Awaiting payment",
@@ -55,6 +57,12 @@ export function OrderStatusPage() {
     queryFn: api.getSettings,
   });
 
+  useEffect(() => {
+    if (order) {
+      saveOrderToHistory(order);
+    }
+  }, [order]);
+
   if (isLoading) {
     return (
       <div className="bg-surface border rounded-lg p-6">
@@ -104,6 +112,12 @@ export function OrderStatusPage() {
       </Helmet>
 
       <div className="max-w-2xl mx-auto space-y-6">
+        <Link
+          to="/orders"
+          className="inline-flex items-center text-sm text-accent hover:underline"
+        >
+          View all my orders
+        </Link>
         <div
           className="bg-surface border rounded-lg p-6"
           aria-live="polite"
