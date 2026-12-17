@@ -5,8 +5,14 @@ import { useCart } from "../../context/CartContext";
 import { formatMoney } from "../../lib/formatMoney";
 
 export function CartPage() {
-  const { items, updateQuantity, updateNote, removeItem, subtotalPesewas } =
-    useCart();
+  const {
+    items,
+    updateQuantity,
+    updateNote,
+    removeItem,
+    clearCart,
+    subtotalPesewas,
+  } = useCart();
 
   return (
     <>
@@ -14,31 +20,25 @@ export function CartPage() {
         <title>Your Cart — Mama Esi&apos;s Kitchen</title>
       </Helmet>
 
-      <h1 className="text-2xl font-semibold text-text mb-6">Your Cart</h1>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <Link to="/menu" className="text-sm text-accent hover:underline">
+          ← Back to menu
+        </Link>
+        <span className="text-xs text-text-muted">Step 1 of 3 · Cart</span>
+      </div>
 
-      {items.length > 0 && (
-        <ol className="mb-6 grid grid-cols-3 gap-2" aria-label="Checkout progress">
-          {["Cart", "Details", "Payment"].map((label, index) => (
-            <li
-              key={label}
-              className={`flex min-h-12 items-center gap-2 rounded-lg border px-2 text-xs font-medium ${
-                index === 0
-                  ? "border-accent bg-accent-subtle text-accent"
-                  : "bg-surface-muted text-text-muted"
-              }`}
-            >
-              <span
-                className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] ${
-                  index === 0 ? "bg-accent text-white" : "bg-white"
-                }`}
-              >
-                {index + 1}
-              </span>
-              {label}
-            </li>
-          ))}
-        </ol>
-      )}
+      <div className="flex items-center justify-between gap-4 mb-6">
+        <h1 className="text-2xl font-semibold text-text">Your Cart</h1>
+        {items.length > 0 && (
+          <button
+            type="button"
+            onClick={clearCart}
+            className="px-3 min-h-[40px] rounded-md border bg-surface text-xs font-medium text-text-muted hover:text-danger cursor-pointer"
+          >
+            Clear cart
+          </button>
+        )}
+      </div>
 
       {items.length === 0 ? (
         <div className="bg-surface border rounded-lg p-8 text-center">
@@ -54,15 +54,18 @@ export function CartPage() {
         <div className="space-y-4">
           {items.map((item) => (
             <div key={item.id} className="bg-surface border rounded-lg p-4 space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-                <div className="min-w-0">
+              <div className="flex items-start justify-between gap-4">
+                <div>
                   <h2 className="font-medium text-text">{item.name}</h2>
                   <p className="text-sm text-text-muted">
-                    {formatMoney(item.price_pesewas)} each
+                    {formatMoney(item.price_pesewas)} each · Line total{" "}
+                    <span className="font-medium text-text">
+                      {formatMoney(item.price_pesewas * item.quantity)}
+                    </span>
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 self-start">
+                <div className="flex items-center gap-2">
                   <div className="inline-flex items-center border rounded-md bg-surface">
                     <button
                       type="button"
@@ -112,7 +115,7 @@ export function CartPage() {
             </div>
           ))}
 
-          <div className="bg-surface border rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="bg-surface border rounded-lg p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <p className="text-sm text-text-muted">Subtotal</p>
               <p className="text-xl font-semibold text-text">
@@ -120,7 +123,7 @@ export function CartPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3">
               <Link
                 to="/menu"
                 className="inline-flex items-center justify-center px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted"

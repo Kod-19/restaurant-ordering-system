@@ -7,6 +7,7 @@ import { z } from "zod";
 import { Helmet } from "react-helmet-async";
 import { Check, Smartphone } from "lucide-react";
 import { api } from "../../api/client";
+import { saveLastOrderToken } from "../../components/Layout";
 import { useCart } from "../../context/CartContext";
 import {
   clearCustomerDetails,
@@ -100,6 +101,7 @@ export function CheckoutPage() {
         })),
       };
       const order = await api.createOrder(payload);
+      saveLastOrderToken(order.public_token);
       const details = saveCustomerDetails(values);
       setSavedDetails(details);
       saveOrderToHistory(order);
@@ -135,6 +137,13 @@ export function CheckoutPage() {
       <Helmet>
         <title>Checkout — Mama Esi&apos;s Kitchen</title>
       </Helmet>
+
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <Link to="/cart" className="text-sm text-accent hover:underline">
+          ← Back to cart
+        </Link>
+        <span className="text-xs text-text-muted">Step 2 of 3 · Checkout</span>
+      </div>
 
       <h1 className="text-2xl font-semibold text-text mb-6">Checkout</h1>
 
