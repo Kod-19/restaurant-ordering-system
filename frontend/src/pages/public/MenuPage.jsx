@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
 import { Minus, Plus, Search, Utensils, X } from "lucide-react";
 import { api } from "../../api/client";
+import { DishModal } from "../../components/DishModal";
 import { formatMoney } from "../../lib/formatMoney";
 import { useCart } from "../../context/CartContext";
 
@@ -14,9 +15,16 @@ export function MenuPage() {
     initialCat ? Number(initialCat) : "all"
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDish, setSelectedDish] = useState(null);
 
-  const { items: cartItems, addItem, updateQuantity, itemCount, subtotalPesewas } =
-    useCart();
+  const {
+    items: cartItems,
+    addItem,
+    addConfiguredItem,
+    updateQuantity,
+    itemCount,
+    subtotalPesewas,
+  } = useCart();
 
   const { data: categories, isLoading, error } = useQuery({
     queryKey: ["menu"],
@@ -173,7 +181,8 @@ export function MenuPage() {
                     return (
                       <div
                         key={item.id}
-                        className="bg-surface border rounded-lg p-4 flex gap-4"
+                        onClick={() => setSelectedDish(item)}
+                        className="bg-surface border rounded-lg p-4 flex gap-4 cursor-pointer hover:bg-surface-muted/40"
                       >
                         <div className="w-20 h-20 rounded-md bg-surface-muted border shrink-0 flex items-center justify-center overflow-hidden">
                           {item.image_url ? (
@@ -205,7 +214,7 @@ export function MenuPage() {
                             )}
                           </div>
 
-                          <div className="mt-3">
+                          <div className="mt-3" onClick={(e) => e.stopPropagation()}>
                             {qty === 0 ? (
                               <button
                                 type="button"
@@ -262,6 +271,12 @@ export function MenuPage() {
           </Link>
         </div>
       )}
+
+      <DishModal
+        dish={selectedDish}
+        onClose={() => setSelectedDish(null)}
+        onAdd={addConfiguredItem}
+      />
     </>
   );
 }

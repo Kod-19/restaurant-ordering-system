@@ -11,8 +11,16 @@ export function AdminSalesPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="bg-surface border rounded-lg p-6">
-        Loading sales summary...
+      <div className="space-y-6">
+        <div className="h-8 w-44 bg-surface-muted rounded" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-surface border rounded-lg p-5 h-24" />
+          <div className="bg-surface border rounded-lg p-5 h-24" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-surface border rounded-lg p-5 h-44" />
+          <div className="bg-surface border rounded-lg p-5 h-44" />
+        </div>
       </div>
     );
   }

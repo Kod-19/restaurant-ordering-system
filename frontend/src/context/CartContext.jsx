@@ -79,6 +79,40 @@ export function CartProvider({ children }) {
   const clearCart = () => setItems([]);
   const showFeedback = (message) => setFeedback(message);
 
+  const addConfiguredItem = (menuItem, quantity = 1, note = "") => {
+    const cleanQty = Math.max(1, Math.min(50, quantity));
+    const cleanNote = note.trim();
+    setItems((prev) => {
+      const existing = prev.find((item) => item.id === menuItem.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.id === menuItem.id
+            ? {
+                ...item,
+                quantity: Math.min(50, item.quantity + cleanQty),
+                note: cleanNote || item.note,
+              }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: menuItem.id,
+          name: menuItem.name,
+          price_pesewas: menuItem.price_pesewas,
+          quantity: cleanQty,
+          note: cleanNote,
+        },
+      ];
+    });
+    setFeedback(`Added ${cleanQty}x ${menuItem.name}`);
+  };
+
+  const replaceCart = (nextItems) => {
+    setItems(nextItems);
+  };
+
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotalPesewas = items.reduce(
     (sum, item) => sum + item.price_pesewas * item.quantity,
@@ -90,6 +124,8 @@ export function CartProvider({ children }) {
       value={{
         items,
         addItem,
+        addConfiguredItem,
+        replaceCart,
         updateQuantity,
         updateNote,
         removeItem,

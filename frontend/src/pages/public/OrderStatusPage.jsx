@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Check, Copy, MessageCircle } from "lucide-react";
+import { Check, Copy, MessageCircle, RotateCcw } from "lucide-react";
 import { api } from "../../api/client";
 import { saveLastOrderToken } from "../../components/Layout";
+import { useCart } from "../../context/CartContext";
 import { formatMoney } from "../../lib/formatMoney";
 
 const STATUS_LABELS = {
@@ -29,6 +30,8 @@ function restaurantWhatsappLink(number, orderId) {
 
 export function OrderStatusPage() {
   const { token } = useParams();
+  const navigate = useNavigate();
+  const { replaceCart } = useCart();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -64,8 +67,21 @@ export function OrderStatusPage() {
 
   if (isLoading) {
     return (
-      <div className="bg-surface border rounded-lg p-6">
-        Loading order status...
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div className="bg-surface border rounded-lg p-6 space-y-4">
+          <div className="h-4 w-24 bg-surface-muted rounded" />
+          <div className="h-7 w-48 bg-surface-muted rounded" />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            {[1, 2, 3, 4].map((n) => (
+              <div key={n} className="h-11 bg-surface-muted border rounded-md" />
+            ))}
+          </div>
+        </div>
+        <div className="bg-surface border rounded-lg p-6 space-y-3">
+          <div className="h-5 w-32 bg-surface-muted rounded" />
+          <div className="h-4 w-64 bg-surface-muted rounded" />
+          <div className="h-24 bg-surface-muted rounded" />
+        </div>
       </div>
     );
   }
@@ -186,6 +202,29 @@ export function OrderStatusPage() {
                 <MessageCircle className="w-3.5 h-3.5 text-success" />
                 <span>Need help? WhatsApp us</span>
               </a>
+            )}
+
+            {order.items.some((i) => i.menu_item_id) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const nextItems = order.items
+                    .filter((i) => i.menu_item_id)
+                    .map((i) => ({
+                      id: i.menu_item_id,
+                      name: i.name_snapshot,
+                      price_pesewas: i.unit_price_pesewas,
+                      quantity: i.quantity,
+                      note: i.note || "",
+                    }));
+                  replaceCart(nextItems);
+                  navigate("/cart");
+                }}
+                className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-md border bg-surface text-xs font-medium text-text hover:bg-surface-muted cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-accent" />
+                <span>Reorder items</span>
+              </button>
             )}
           </div>
         </div>

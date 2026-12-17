@@ -200,8 +200,14 @@ export function AdminOrdersPage() {
       </div>
 
       {isLoading && (
-        <div className="bg-surface border rounded-lg p-6 text-text-muted">
-          Loading orders...
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((n) => (
+            <div key={n} className="bg-surface border rounded-lg p-5 h-52 space-y-3">
+              <div className="h-5 w-28 bg-surface-muted rounded" />
+              <div className="h-4 w-44 bg-surface-muted rounded" />
+              <div className="h-16 bg-surface-muted rounded" />
+            </div>
+          ))}
         </div>
       )}
 

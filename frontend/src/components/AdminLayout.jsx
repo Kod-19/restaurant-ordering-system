@@ -19,7 +19,7 @@ export function AdminLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-bg text-text">
-      <header className="bg-surface border-b sticky top-0 z-20">
+      <header className="bg-surface border-b sticky top-0 z-20 print:hidden">
         <div className="max-w-5xl mx-auto px-3 sm:px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
             <Link to="/admin/orders" className="font-semibold text-base text-text">

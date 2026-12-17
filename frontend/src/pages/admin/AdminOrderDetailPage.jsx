@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Printer } from "lucide-react";
 import { adminApi } from "../../api/adminClient";
 import { formatMoney } from "../../lib/formatMoney";
 
@@ -53,7 +53,7 @@ export function AdminOrderDetailPage() {
         <title>{`Order #${order.id} — Kitchen Admin`}</title>
       </Helmet>
 
-      <div className="mb-4">
+      <div className="mb-4 print:hidden">
         <Link to="/admin/orders" className="text-sm text-accent hover:underline">
           ← Back to orders board
         </Link>
@@ -79,18 +79,29 @@ export function AdminOrderDetailPage() {
             )}
           </div>
 
-          <a
-            href={whatsappLink(order.customer_phone, order.id)}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium hover:bg-surface-muted"
-          >
-            <MessageCircle className="w-4 h-4 text-success" />
-            <span>Message on WhatsApp</span>
-          </a>
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium hover:bg-surface-muted cursor-pointer"
+            >
+              <Printer className="w-4 h-4 text-text-muted" />
+              <span>Print ticket</span>
+            </button>
+
+            <a
+              href={whatsappLink(order.customer_phone, order.id)}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium hover:bg-surface-muted"
+            >
+              <MessageCircle className="w-4 h-4 text-success" />
+              <span>Message on WhatsApp</span>
+            </a>
+          </div>
         </div>
 
-        <div>
+        <div className="print:hidden">
           <p className="text-sm font-medium mb-2">Update status</p>
           <div className="flex flex-wrap gap-2">
             {ALL_STATUSES.map((st) => (
