@@ -112,3 +112,14 @@ CSRF_TRUSTED_ORIGINS = env.list(
 
 PAYSTACK_SECRET_KEY = env("PAYSTACK_SECRET_KEY", default="")
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173")
+
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+if env("CLOUDINARY_URL", default=""):
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES["default"] = {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    }

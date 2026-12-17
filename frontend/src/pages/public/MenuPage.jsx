@@ -1,14 +1,23 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Minus, Plus, Utensils } from "lucide-react";
+import { Minus, Plus, Search, ShoppingBag, Utensils } from "lucide-react";
 import { api } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
 import { useCart } from "../../context/CartContext";
 
 export function MenuPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("all");
-  const { items: cartItems, addItem, updateQuantity } = useCart();
+  const [searchTerm, setSearchTerm] = useState("");
+  const {
+    items: cartItems,
+    addItem,
+    updateQuantity,
+    itemCount,
+    subtotalPesewas,
+    showFeedback,
+  } = useCart();
 
   const { data: categories, isLoading, error } = useQuery({
     queryKey: ["menu"],
@@ -18,10 +27,20 @@ export function MenuPage() {
   const getCartQty = (id) =>
     cartItems.find((entry) => entry.id === id)?.quantity || 0;
 
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+  const categoriesWithSearch = (categories || []).map((category) => ({
+    ...category,
+    items: (category.items || []).filter((item) => {
+      if (!normalizedSearch) return true;
+      return `${item.name} ${item.description || ""}`
+        .toLowerCase()
+        .includes(normalizedSearch);
+    }),
+  }));
   const visibleCategories =
     selectedCategoryId === "all"
-      ? categories || []
-      : (categories || []).filter((c) => c.id === selectedCategoryId);
+      ? categoriesWithSearch
+      : categoriesWithSearch.filter((c) => c.id === selectedCategoryId);
 
   return (
     <>
@@ -32,12 +51,25 @@ export function MenuPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-text mb-1">Menu</h1>
         <p className="text-sm text-text-muted">
-          Tap any item to add it to your cart.
+          Search or tap a dish to add it to your cart.
         </p>
       </div>
 
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 w-4 h-4 -translate-y-1/2 text-text-muted" />
+        <input
+          type="search"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          placeholder="Search dishes"
+          aria-label="Search dishes"
+          className="w-full min-h-[48px] rounded-lg border bg-surface pl-10 pr-3 text-sm text-text"
+        />
+      </div>
+
       {categories && categories.length > 0 && (
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
+        <div className="sticky top-[72px] z-10 -mx-3 mb-6 border-y bg-bg/95 px-3 py-2 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0">
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <button
             type="button"
             onClick={() => setSelectedCategoryId("all")}
@@ -63,6 +95,7 @@ export function MenuPage() {
               {cat.name}
             </button>
           ))}
+          </div>
         </div>
       )}
 
@@ -133,8 +166,11 @@ export function MenuPage() {
                             {qty === 0 ? (
                               <button
                                 type="button"
-                                onClick={() => addItem(item)}
-                                className="px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted cursor-pointer"
+                                onClick={() => {
+                                  addItem(item);
+                                  showFeedback(`${item.name} added to cart`);
+                                }}
+                                className="px-4 min-h-[44px] rounded-md bg-accent text-sm font-medium text-white hover:bg-accent-hover cursor-pointer"
                               >
                                 Add to cart
                               </button>
@@ -170,6 +206,25 @@ export function MenuPage() {
               )}
             </section>
           ))}
+        </div>
+      )}
+
+      {itemCount > 0 && (
+        <div className="fixed bottom-[64px] inset-x-0 z-30 px-3 pb-2 sm:hidden">
+          <Link
+            to="/cart"
+            className="mx-auto flex max-w-md items-center justify-between rounded-xl bg-text px-4 py-3 text-white shadow-2xl"
+          >
+            <span className="flex items-center gap-2 text-sm font-medium">
+              <span className="flex h-7 min-w-7 items-center justify-center rounded-full bg-white/15 px-2">
+                {itemCount}
+              </span>
+              View cart
+            </span>
+            <span className="font-semibold">
+              {formatMoney(subtotalPesewas)}
+            </span>
+          </Link>
         </div>
       )}
 

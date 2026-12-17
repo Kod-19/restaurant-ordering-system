@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Clock3, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
@@ -9,6 +9,7 @@ import {
   clearCustomerOrderHistory,
   loadCustomerOrderHistory,
 } from "../../lib/customerOrderHistory";
+import { useCart } from "../../context/CartContext";
 
 const STATUS_LABELS = {
   pending_payment: "Awaiting payment",
@@ -29,6 +30,13 @@ function formatDate(value) {
 
 export function MyOrdersPage() {
   const [references, setReferences] = useState(loadCustomerOrderHistory);
+  const [filter, setFilter] = useState("active");
+  const navigate = useNavigate();
+  const { addItem, showFeedback } = useCart();
+  const { data: categories } = useQuery({
+    queryKey: ["menu"],
+    queryFn: api.getMenu,
+  });
   const queries = useQueries({
     queries: references.map((reference) => ({
       queryKey: ["order", reference.public_token],
@@ -51,10 +59,37 @@ export function MyOrdersPage() {
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
+  const visibleOrders = orders.filter((order) => {
+    const isPast = ["completed", "cancelled"].includes(order.status);
+    return filter === "past" ? isPast : !isPast;
+  });
 
   const clearHistory = () => {
     clearCustomerOrderHistory();
     setReferences([]);
+  };
+
+  const reorder = (order) => {
+    const menuItems = (categories || []).flatMap((category) => category.items);
+    let addedCount = 0;
+
+    for (const orderedItem of order.items || []) {
+      const menuItem = menuItems.find(
+        (item) => item.id === orderedItem.menu_item_id
+      );
+      if (!menuItem) continue;
+      for (let index = 0; index < orderedItem.quantity; index += 1) {
+        addItem(menuItem);
+      }
+      addedCount += orderedItem.quantity;
+    }
+
+    showFeedback(
+      addedCount > 0
+        ? `${addedCount} item${addedCount === 1 ? "" : "s"} added to cart`
+        : "Those dishes are no longer available"
+    );
+    if (addedCount > 0) navigate("/cart");
   };
 
   return (
@@ -107,7 +142,33 @@ export function MyOrdersPage() {
             </span>
           </div>
 
-          {orders.map((order) => {
+          <div className="grid grid-cols-2 gap-2 rounded-lg border bg-surface p-1">
+            {[
+              ["active", "Active"],
+              ["past", "Past"],
+            ].map(([value, label]) => (
+              <button
+                type="button"
+                key={value}
+                onClick={() => setFilter(value)}
+                className={`min-h-11 rounded-md text-sm font-medium ${
+                  filter === value
+                    ? "bg-accent text-white"
+                    : "text-text-muted hover:bg-surface-muted"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {visibleOrders.length === 0 && (
+            <div className="rounded-lg border bg-surface p-6 text-center text-sm text-text-muted">
+              No {filter} orders yet.
+            </div>
+          )}
+
+          {visibleOrders.map((order) => {
             const query = order.query;
 
             return (
@@ -157,12 +218,23 @@ export function MyOrdersPage() {
                       ? `${order.items.length} item${order.items.length === 1 ? "" : "s"}`
                       : "Saved order"}
                   </p>
-                  <Link
-                    to={`/order/${order.public_token}`}
-                    className="inline-flex items-center justify-center px-4 min-h-[44px] rounded-md bg-accent text-white text-sm font-medium"
-                  >
-                    View order
-                  </Link>
+                  <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
+                    {filter === "past" && (
+                      <button
+                        type="button"
+                        onClick={() => reorder(order)}
+                        className="inline-flex items-center justify-center px-4 min-h-[44px] rounded-md border text-sm font-medium text-text"
+                      >
+                        Reorder
+                      </button>
+                    )}
+                    <Link
+                      to={`/order/${order.public_token}`}
+                      className="inline-flex items-center justify-center px-4 min-h-[44px] rounded-md bg-accent text-white text-sm font-medium"
+                    >
+                      View order
+                    </Link>
+                  </div>
                 </div>
               </article>
             );

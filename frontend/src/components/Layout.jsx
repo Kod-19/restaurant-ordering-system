@@ -1,12 +1,12 @@
 import { Link, NavLink } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { Clock3, MessageCircle, ShoppingBag } from "lucide-react";
+import { Clock3, MessageCircle, ShoppingBag, UtensilsCrossed } from "lucide-react";
 import { api } from "../api/client";
 import { useCart } from "../context/CartContext";
 import { createWhatsAppLink } from "../lib/whatsapp";
 
 export function Layout({ children }) {
-  const { itemCount } = useCart();
+  const { itemCount, feedback } = useCart();
   const { data: settings } = useQuery({
     queryKey: ["settings"],
     queryFn: api.getSettings,
@@ -38,7 +38,7 @@ export function Layout({ children }) {
             <span className="mt-1.5 h-px w-10 bg-accent transition-all duration-200 group-hover:w-14" />
           </Link>
 
-          <nav className="grid grid-cols-3 gap-1 sm:flex sm:items-center sm:gap-3">
+          <nav className="hidden sm:flex sm:items-center sm:gap-3">
             <NavLink
               to="/menu"
               className={({ isActive }) =>
@@ -93,17 +93,57 @@ export function Layout({ children }) {
         </div>
       </footer>
 
-      {whatsappLink && (
-        <a
-          href={whatsappLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Order or ask for support on WhatsApp"
-          className="fixed bottom-4 right-4 z-30 w-12 h-12 inline-flex items-center justify-center rounded-full bg-success text-white shadow-lg hover:opacity-90"
+      {feedback && (
+        <div
+          role="status"
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm rounded-lg bg-text px-4 py-3 text-center text-sm font-medium text-white shadow-xl"
         >
-          <MessageCircle className="w-5 h-5" />
-        </a>
+          {feedback}
+        </div>
       )}
+
+      <nav className="fixed bottom-0 inset-x-0 z-40 border-t bg-surface/95 backdrop-blur sm:hidden">
+        <div className="grid grid-cols-3 max-w-md mx-auto px-2 pb-[env(safe-area-inset-bottom)]">
+          <NavLink
+            to="/menu"
+            className={({ isActive }) =>
+              `flex min-h-[64px] flex-col items-center justify-center gap-1 text-xs font-medium ${
+                isActive ? "text-accent" : "text-text-muted"
+              }`
+            }
+          >
+            <UtensilsCrossed className="w-5 h-5" />
+            Menu
+          </NavLink>
+          <NavLink
+            to="/orders"
+            className={({ isActive }) =>
+              `flex min-h-[64px] flex-col items-center justify-center gap-1 text-xs font-medium ${
+                isActive ? "text-accent" : "text-text-muted"
+              }`
+            }
+          >
+            <Clock3 className="w-5 h-5" />
+            Orders
+          </NavLink>
+          <NavLink
+            to="/cart"
+            className={({ isActive }) =>
+              `relative flex min-h-[64px] flex-col items-center justify-center gap-1 text-xs font-medium ${
+                isActive ? "text-accent" : "text-text-muted"
+              }`
+            }
+          >
+            <ShoppingBag className="w-5 h-5" />
+            Cart
+            {itemCount > 0 && (
+              <span className="absolute right-[22%] top-2 min-w-5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] text-white">
+                {itemCount}
+              </span>
+            )}
+          </NavLink>
+        </div>
+      </nav>
     </div>
   );
 }

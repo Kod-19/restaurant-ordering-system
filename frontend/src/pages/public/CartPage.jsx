@@ -16,6 +16,30 @@ export function CartPage() {
 
       <h1 className="text-2xl font-semibold text-text mb-6">Your Cart</h1>
 
+      {items.length > 0 && (
+        <ol className="mb-6 grid grid-cols-3 gap-2" aria-label="Checkout progress">
+          {["Cart", "Details", "Payment"].map((label, index) => (
+            <li
+              key={label}
+              className={`flex min-h-12 items-center gap-2 rounded-lg border px-2 text-xs font-medium ${
+                index === 0
+                  ? "border-accent bg-accent-subtle text-accent"
+                  : "bg-surface-muted text-text-muted"
+              }`}
+            >
+              <span
+                className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] ${
+                  index === 0 ? "bg-accent text-white" : "bg-white"
+                }`}
+              >
+                {index + 1}
+              </span>
+              {label}
+            </li>
+          ))}
+        </ol>
+      )}
+
       {items.length === 0 ? (
         <div className="bg-surface border rounded-lg p-8 text-center">
           <p className="text-text-muted mb-4">Your cart is empty.</p>

@@ -42,9 +42,17 @@ class OrderCreateSerializer(serializers.Serializer):
 
 
 class PublicOrderItemSerializer(serializers.ModelSerializer):
+    menu_item_id = serializers.IntegerField(read_only=True)
+
     class Meta:
         model = OrderItem
-        fields = ("name_snapshot", "unit_price_pesewas", "quantity", "note")
+        fields = (
+            "menu_item_id",
+            "name_snapshot",
+            "unit_price_pesewas",
+            "quantity",
+            "note",
+        )
 
 
 class PublicOrderSerializer(serializers.ModelSerializer):

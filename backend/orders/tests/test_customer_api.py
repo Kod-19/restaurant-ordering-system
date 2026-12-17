@@ -160,6 +160,7 @@ def test_get_order_by_public_token(api_client, seed_data):
     get_resp = api_client.get(f"/api/orders/{token}/")
     assert get_resp.status_code == 200
     assert get_resp.data["customer_name"] == "Esi"
+    assert get_resp.data["items"][0]["menu_item_id"] == jollof.id
 
     missing_resp = api_client.get("/api/orders/does-not-exist/")
     assert missing_resp.status_code == 404

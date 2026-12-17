@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Helmet } from "react-helmet-async";
-import { Smartphone } from "lucide-react";
+import { Check, Smartphone } from "lucide-react";
 import { api } from "../../api/client";
 import { useCart } from "../../context/CartContext";
 import {
@@ -137,6 +137,38 @@ export function CheckoutPage() {
       </Helmet>
 
       <h1 className="text-2xl font-semibold text-text mb-6">Checkout</h1>
+
+      <ol className="mb-6 grid grid-cols-3 gap-2" aria-label="Checkout progress">
+        {[
+          ["Cart", "active"],
+          ["Details", "current"],
+          ["Payment", "next"],
+        ].map(([label, state], index) => (
+          <li
+            key={label}
+            className={`flex min-h-12 items-center gap-2 rounded-lg border px-2 text-xs font-medium ${
+              state === "current"
+                ? "border-accent bg-accent-subtle text-accent"
+                : state === "active"
+                  ? "bg-surface text-success"
+                  : "bg-surface-muted text-text-muted"
+            }`}
+          >
+            <span
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] ${
+                state === "active"
+                  ? "bg-success text-white"
+                  : state === "current"
+                    ? "bg-accent text-white"
+                    : "bg-white text-text-muted"
+              }`}
+            >
+              {state === "active" ? <Check className="h-3.5 w-3.5" /> : index + 1}
+            </span>
+            {label}
+          </li>
+        ))}
+      </ol>
 
       <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
         <form

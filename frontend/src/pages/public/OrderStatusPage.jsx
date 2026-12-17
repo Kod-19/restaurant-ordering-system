@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Clock3, MessageCircle, RefreshCw } from "lucide-react";
+import { Check, Clock3, Copy, MessageCircle, RefreshCw, Share2 } from "lucide-react";
 import { api } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
 import { createWhatsAppLink } from "../../lib/whatsapp";
@@ -105,6 +105,19 @@ export function OrderStatusPage() {
     `Hello! I need help with order #${order.id}.`
   );
 
+  const shareTrackingLink = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({
+        title: `Mama Esi's Kitchen order #${order.id}`,
+        text: "Track my order",
+        url,
+      }).catch(() => undefined);
+      return;
+    }
+    await navigator.clipboard?.writeText(url).catch(() => undefined);
+  };
+
   return (
     <>
       <Helmet>
@@ -165,26 +178,27 @@ export function OrderStatusPage() {
           {order.status === "cancelled" ? (
             <p className="text-sm text-danger">This order was cancelled.</p>
           ) : (
-            <ol
-              className={`grid grid-cols-2 gap-2 pt-2 ${
-                steps.length === 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"
-              }`}
-            >
+            <ol className="mt-5 border-l-2 border-border pl-4 sm:grid sm:grid-cols-5 sm:border-l-0 sm:border-t-2 sm:pl-0 sm:pt-4">
               {steps.map((step, idx) => {
                 const isDone = currentIdx >= idx;
                 const isCurrent = currentIdx === idx;
                 return (
                   <li
                     key={step}
-                    className={`p-3 rounded-md border text-xs font-medium ${
-                      isDone
-                        ? "bg-accent-subtle text-accent"
-                        : "bg-surface-muted text-text-muted"
+                    className={`relative pb-4 text-xs font-medium sm:pb-0 sm:pr-2 ${
+                      isDone ? "text-accent" : "text-text-muted"
                     }`}
                   >
-                    {STATUS_LABELS[step]}
+                    <span
+                      className={`absolute -left-[21px] flex h-5 w-5 items-center justify-center rounded-full border bg-surface sm:-left-0 sm:-top-[25px] ${
+                        isDone ? "border-accent bg-accent text-white" : "border-border"
+                      }`}
+                    >
+                      {isDone ? <Check className="h-3 w-3" /> : idx + 1}
+                    </span>
+                    <span className="block pl-1 sm:pl-0">{STATUS_LABELS[step]}</span>
                     {isCurrent && (
-                      <span className="block mt-1 text-[10px] uppercase">
+                      <span className="block pl-1 mt-1 text-[10px] uppercase sm:pl-0">
                         Current
                       </span>
                     )}
@@ -248,6 +262,19 @@ export function OrderStatusPage() {
               <span>{formatMoney(order.total_pesewas)}</span>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={shareTrackingLink}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted"
+          >
+            {navigator.share ? (
+              <Share2 className="h-4 w-4" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+            {navigator.share ? "Share tracking link" : "Copy tracking link"}
+          </button>
 
           {supportLink && (
             <a

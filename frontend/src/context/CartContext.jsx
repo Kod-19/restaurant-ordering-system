@@ -15,6 +15,13 @@ function loadInitialCart() {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState(loadInitialCart);
+  const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    if (!feedback) return undefined;
+    const timeout = window.setTimeout(() => setFeedback(""), 2200);
+    return () => window.clearTimeout(timeout);
+  }, [feedback]);
 
   useEffect(() => {
     try {
@@ -70,6 +77,7 @@ export function CartProvider({ children }) {
   };
 
   const clearCart = () => setItems([]);
+  const showFeedback = (message) => setFeedback(message);
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotalPesewas = items.reduce(
@@ -88,6 +96,8 @@ export function CartProvider({ children }) {
         clearCart,
         itemCount,
         subtotalPesewas,
+        feedback,
+        showFeedback,
       }}
     >
       {children}
