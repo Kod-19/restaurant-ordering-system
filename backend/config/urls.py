@@ -8,6 +8,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from core.views import AdminSettingsView, PublicSettingsView
 from menu.views import AdminCategoryViewSet, AdminMenuItemViewSet, PublicMenuView
 from orders.views import (
+    AdminCustomerListView,
     AdminCustomerMetricsView,
     AdminOrderExportView,
     AdminOrderDetailView,
@@ -45,6 +46,7 @@ urlpatterns = [
     ),
     path("api/admin/orders/<int:pk>/", AdminOrderDetailView.as_view(), name="admin-orders-detail"),
     path("api/admin/sales/summary/", AdminSalesSummaryView.as_view(), name="admin-sales-summary"),
+    path("api/admin/customers/", AdminCustomerListView.as_view(), name="admin-customers"),
     path("api/admin/", include(admin_router.urls)),
 ]
 

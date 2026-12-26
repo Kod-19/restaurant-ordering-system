@@ -218,3 +218,52 @@ def test_admin_sales_summary(admin_client):
     assert resp.data["today"]["revenue_pesewas"] == 13000
     assert resp.data["top_items"][0]["name"] == "Jollof"
     assert resp.data["top_items"][0]["quantity_sold"] == 2
+
+
+@pytest.mark.django_db
+def test_admin_customers_list_and_search(admin_client):
+    Order.objects.create(
+        customer_name="Kwame Mensah",
+        customer_phone="0241111111",
+        order_type=Order.OrderType.PICKUP,
+        subtotal_pesewas=6500,
+        total_pesewas=6500,
+        status=Order.Status.COMPLETED,
+        payment_status=Order.PaymentStatus.PAID,
+    )
+    latest_kwame = Order.objects.create(
+        customer_name="Kwame M.",
+        customer_phone="0241111111",
+        order_type=Order.OrderType.DELIVERY,
+        delivery_address="Osu",
+        subtotal_pesewas=8500,
+        total_pesewas=8500,
+        status=Order.Status.PENDING_PAYMENT,
+        payment_status=Order.PaymentStatus.UNPAID,
+    )
+    Order.objects.create(
+        customer_name="Ama Boateng",
+        customer_phone="0242222222",
+        order_type=Order.OrderType.PICKUP,
+        subtotal_pesewas=5500,
+        total_pesewas=5500,
+        status=Order.Status.RECEIVED,
+        payment_status=Order.PaymentStatus.PAID,
+    )
+
+    resp = admin_client.get("/api/admin/customers/")
+    assert resp.status_code == 200
+    assert resp.data["count"] == 2
+    assert resp.data["repeat_count"] == 1
+
+    kwame = next(c for c in resp.data["customers"] if c["customer_phone"] == "0241111111")
+    assert kwame["customer_name"] == "Kwame M."
+    assert kwame["orders_count"] == 2
+    assert kwame["paid_orders_count"] == 1
+    assert kwame["total_spent_pesewas"] == 6500
+    assert kwame["last_order_id"] == latest_kwame.id
+
+    filtered = admin_client.get("/api/admin/customers/?q=Ama")
+    assert filtered.status_code == 200
+    assert filtered.data["count"] == 1
+    assert filtered.data["customers"][0]["customer_phone"] == "0242222222"

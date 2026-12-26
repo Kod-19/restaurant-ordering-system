@@ -6,7 +6,7 @@ import json
 import secrets
 from django.core.paginator import EmptyPage, Paginator
 from django.db import transaction
-from django.db.models import Count, F, Q, Sum
+from django.db.models import Count, F, Max, Q, Sum
 from django.db.models.functions import TruncDate
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -443,5 +443,60 @@ class AdminSalesSummaryView(APIView):
                     }
                     for row in top_items_qs
                 ],
+            }
+        )
+
+
+class AdminCustomerListView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        query = request.query_params.get("q", "").strip()
+        orders = Order.objects.all()
+        if query:
+            orders = orders.filter(
+                Q(customer_name__icontains=query) | Q(customer_phone__icontains=query)
+            )
+
+        grouped = (
+            orders.values("customer_phone")
+            .annotate(
+                orders_count=Count("id"),
+                paid_orders_count=Count(
+                    "id", filter=Q(payment_status=Order.PaymentStatus.PAID)
+                ),
+                total_spent_pesewas=Sum(
+                    "total_pesewas", filter=Q(payment_status=Order.PaymentStatus.PAID)
+                ),
+                last_order_at=Max("created_at"),
+                last_order_id=Max("id"),
+            )
+            .order_by("-last_order_at")[:200]
+        )
+
+        last_ids = [row["last_order_id"] for row in grouped if row["last_order_id"]]
+        latest_orders = Order.objects.in_bulk(last_ids)
+
+        customers = []
+        for row in grouped:
+            latest = latest_orders.get(row["last_order_id"])
+            customers.append(
+                {
+                    "customer_phone": row["customer_phone"],
+                    "customer_name": latest.customer_name if latest else "",
+                    "orders_count": row["orders_count"],
+                    "paid_orders_count": row["paid_orders_count"],
+                    "total_spent_pesewas": row["total_spent_pesewas"] or 0,
+                    "last_order_at": row["last_order_at"],
+                    "last_order_id": row["last_order_id"],
+                }
+            )
+
+        repeat_count = sum(1 for c in customers if c["orders_count"] > 1)
+        return Response(
+            {
+                "count": len(customers),
+                "repeat_count": repeat_count,
+                "customers": customers,
             }
         )

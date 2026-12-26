@@ -115,6 +115,8 @@ async function adminRequest(path, options = {}) {
 
 export const adminApi = {
   getOrders: (params = "") => adminRequest(`/admin/orders/${params}`),
+  getCustomers: (q = "") =>
+    adminRequest(`/admin/customers/${q ? `?q=${encodeURIComponent(q)}` : ""}`),
   getCustomerMetrics: (phone) =>
     adminRequest(
       `/admin/orders/customer-metrics/?phone=${encodeURIComponent(phone)}`

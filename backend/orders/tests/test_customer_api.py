@@ -12,8 +12,9 @@ def api_client():
 
 
 @pytest.fixture
-def seed_data(db):
-    settings = RestaurantSettings.objects.create(
+def seed_data(db, settings):
+    settings.PAYSTACK_SECRET_KEY = ""
+    restaurant_settings = RestaurantSettings.objects.create(
         name="Mama Esi's Kitchen",
         phone="+233200000000",
         whatsapp_number="233200000000",
@@ -35,7 +36,7 @@ def seed_data(db):
         is_available=False,
         sort_order=2,
     )
-    return {"settings": settings, "jollof": jollof, "sold_out": sold_out}
+    return {"settings": restaurant_settings, "jollof": jollof, "sold_out": sold_out}
 
 
 @pytest.mark.django_db
