@@ -1,4 +1,9 @@
 from .base import *  # noqa: F401, F403
+import os
+
+render_hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if render_hostname:
+    ALLOWED_HOSTS = list(set(ALLOWED_HOSTS + [render_hostname]))
 
 DEBUG = False
 
