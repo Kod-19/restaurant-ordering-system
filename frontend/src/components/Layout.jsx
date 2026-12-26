@@ -26,7 +26,6 @@ export function saveLastOrderToken(token) {
 
 export function Layout({ children }) {
   const { itemCount } = useCart();
-  const lastOrderToken = getLastOrderToken();
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -77,21 +76,19 @@ export function Layout({ children }) {
               Menu
             </NavLink>
 
-            {lastOrderToken && (
-              <NavLink
-                to={`/order/${lastOrderToken}`}
-                className={({ isActive }) =>
-                  `hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium ${
-                    isActive
-                      ? "bg-accent-subtle text-accent"
-                      : "text-text-muted hover:text-text"
-                  }`
-                }
-              >
-                <ClipboardList className="w-4 h-4" />
-                <span>Track Order</span>
-              </NavLink>
-            )}
+            <NavLink
+              to="/orders"
+              className={({ isActive }) =>
+                `hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-sm font-medium ${
+                  isActive
+                    ? "bg-accent-subtle text-accent"
+                    : "text-text-muted hover:text-text"
+                }`
+              }
+            >
+              <ClipboardList className="w-4 h-4" />
+              <span>My Orders</span>
+            </NavLink>
 
             <Link
               to="/cart"
@@ -169,19 +166,17 @@ export function Layout({ children }) {
           <span>Cart</span>
         </NavLink>
 
-        {lastOrderToken && (
-          <NavLink
-            to={`/order/${lastOrderToken}`}
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center flex-1 h-full text-xs font-medium gap-1 ${
-                isActive ? "text-accent" : "text-text-muted"
-              }`
-            }
-          >
-            <ClipboardList className="w-5 h-5" />
-            <span>Order</span>
-          </NavLink>
-        )}
+        <NavLink
+          to="/orders"
+          className={({ isActive }) =>
+            `flex flex-col items-center justify-center flex-1 h-full text-xs font-medium gap-1 ${
+              isActive ? "text-accent" : "text-text-muted"
+            }`
+          }
+        >
+          <ClipboardList className="w-5 h-5" />
+          <span>Orders</span>
+        </NavLink>
       </nav>
     </div>
   );

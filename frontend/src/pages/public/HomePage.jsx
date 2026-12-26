@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Minus, Plus } from "lucide-react";
+import { Minus, Plus, Utensils } from "lucide-react";
 import { api } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
 import { useCart } from "../../context/CartContext";
@@ -113,7 +113,7 @@ export function HomePage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="bg-surface border rounded-lg p-4 h-32" />
+              <div key={n} className="bg-surface border rounded-lg h-80" />
             ))}
           </div>
         ) : (
@@ -123,51 +123,68 @@ export function HomePage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-surface border rounded-lg p-4 flex flex-col justify-between gap-3"
+                  className="bg-surface border rounded-lg overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-medium text-text">{item.name}</h3>
-                      <span className="font-semibold text-text whitespace-nowrap">
-                        {formatMoney(item.price_pesewas)}
-                      </span>
+                    <div className="w-full h-48 sm:h-52 bg-surface-muted border-b flex items-center justify-center overflow-hidden">
+                      {item.image_url ? (
+                        <img
+                          src={item.image_url}
+                          alt={item.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Utensils className="w-7 h-7 text-text-muted" />
+                      )}
                     </div>
-                    {item.description && (
-                      <p className="text-sm text-text-muted mt-1 line-clamp-2">
-                        {item.description}
-                      </p>
-                    )}
+
+                    <div className="p-4 pb-2">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="font-semibold text-text">{item.name}</h3>
+                        <span className="font-mono font-bold text-base text-accent tabular-nums whitespace-nowrap">
+                          {formatMoney(item.price_pesewas)}
+                        </span>
+                      </div>
+                      {item.description && (
+                        <p className="text-sm text-text-muted mt-1 line-clamp-2">
+                          {item.description}
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  {qty === 0 ? (
-                    <button
-                      type="button"
-                      onClick={() => addItem(item)}
-                      className="self-start px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted cursor-pointer"
-                    >
-                      Add to cart
-                    </button>
-                  ) : (
-                    <div className="self-start inline-flex items-center border rounded-md bg-surface">
+                  <div className="p-4 pt-2">
+                    {qty === 0 ? (
                       <button
                         type="button"
-                        aria-label={`Decrease quantity of ${item.name}`}
-                        onClick={() => updateQuantity(item.id, qty - 1)}
-                        className="w-11 h-11 flex items-center justify-center text-text hover:bg-surface-muted cursor-pointer"
+                        onClick={() => addItem(item)}
+                        className="px-4 min-h-[44px] rounded-md border bg-surface text-sm font-medium text-text hover:bg-surface-muted cursor-pointer"
                       >
-                        <Minus className="w-4 h-4" />
+                        Add to cart
                       </button>
-                      <span className="px-3 text-sm font-semibold">{qty}</span>
-                      <button
-                        type="button"
-                        aria-label={`Increase quantity of ${item.name}`}
-                        onClick={() => updateQuantity(item.id, qty + 1)}
-                        className="w-11 h-11 flex items-center justify-center text-text hover:bg-surface-muted cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
+                    ) : (
+                      <div className="inline-flex items-center border rounded-md bg-surface">
+                        <button
+                          type="button"
+                          aria-label={`Decrease quantity of ${item.name}`}
+                          onClick={() => updateQuantity(item.id, qty - 1)}
+                          className="w-11 h-11 flex items-center justify-center text-text hover:bg-surface-muted cursor-pointer"
+                        >
+                          <Minus className="w-4 h-4" />
+                        </button>
+                        <span className="px-3 text-sm font-semibold">{qty}</span>
+                        <button
+                          type="button"
+                          aria-label={`Increase quantity of ${item.name}`}
+                          onClick={() => updateQuantity(item.id, qty + 1)}
+                          className="w-11 h-11 flex items-center justify-center text-text hover:bg-surface-muted cursor-pointer"
+                        >
+                          <Plus className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               );
             })}
