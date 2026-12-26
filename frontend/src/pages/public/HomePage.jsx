@@ -1,8 +1,9 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Minus, Plus, Utensils } from "lucide-react";
+import { Minus, Plus } from "lucide-react";
 import { api } from "../../api/client";
+import { DishImage } from "../../components/DishImage";
 import { formatMoney } from "../../lib/formatMoney";
 import { useCart } from "../../context/CartContext";
 
@@ -126,18 +127,11 @@ export function HomePage() {
                   className="bg-surface border rounded-lg overflow-hidden flex flex-col justify-between"
                 >
                   <div>
-                    <div className="w-full h-48 sm:h-52 bg-surface-muted border-b flex items-center justify-center overflow-hidden">
-                      {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <Utensils className="w-7 h-7 text-text-muted" />
-                      )}
-                    </div>
+                    <DishImage
+                      item={item}
+                      className="w-full h-48 sm:h-52 bg-surface-muted border-b flex items-center justify-center overflow-hidden"
+                      iconClassName="w-7 h-7 text-text-muted"
+                    />
 
                     <div className="p-4 pb-2">
                       <div className="flex items-start justify-between gap-3">

@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { Minus, Plus, Search, Utensils, X } from "lucide-react";
+import { Minus, Plus, Search, X } from "lucide-react";
 import { api } from "../../api/client";
+import { DishImage } from "../../components/DishImage";
 import { DishModal } from "../../components/DishModal";
 import { formatMoney } from "../../lib/formatMoney";
 import { useCart } from "../../context/CartContext";
@@ -184,18 +185,7 @@ export function MenuPage() {
                         onClick={() => setSelectedDish(item)}
                         className="bg-surface border rounded-lg p-4 flex gap-4 cursor-pointer hover:bg-surface-muted/40"
                       >
-                        <div className="w-20 h-20 rounded-md bg-surface-muted border shrink-0 flex items-center justify-center overflow-hidden">
-                          {item.image_url ? (
-                            <img
-                              src={item.image_url}
-                              alt={item.name}
-                              loading="lazy"
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <Utensils className="w-5 h-5 text-text-muted" />
-                          )}
-                        </div>
+                        <DishImage item={item} />
 
                         <div className="flex-1 flex flex-col justify-between min-w-0">
                           <div>

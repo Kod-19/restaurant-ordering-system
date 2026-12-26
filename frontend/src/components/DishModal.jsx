@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Minus, Plus, Utensils, X } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
+import { DishImage } from "./DishImage";
 import { formatMoney } from "../lib/formatMoney";
 
 export function DishModal({ dish, onClose, onAdd }) {
@@ -36,17 +37,10 @@ export function DishModal({ dish, onClose, onAdd }) {
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
-            <div className="w-16 h-16 rounded-md bg-surface-muted border shrink-0 flex items-center justify-center overflow-hidden">
-              {dish.image_url ? (
-                <img
-                  src={dish.image_url}
-                  alt={dish.name}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <Utensils className="w-5 h-5 text-text-muted" />
-              )}
-            </div>
+            <DishImage
+              item={dish}
+              className="w-16 h-16 rounded-md bg-surface-muted border shrink-0 flex items-center justify-center overflow-hidden"
+            />
             <div>
               <h2 id="dish-modal-title" className="text-lg font-semibold text-text">
                 {dish.name}
