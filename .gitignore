@@ -38,3 +38,4 @@ db.sqlite3
 staticfiles/
 media/
 .pytest_cache/
+.neon
