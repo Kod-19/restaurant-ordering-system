@@ -13,6 +13,8 @@ class PublicMenuItemSerializer(serializers.ModelSerializer):
             "description",
             "price_pesewas",
             "image_url",
+            "is_available",
+            "is_popular",
             "sort_order",
         )
 
@@ -54,6 +56,7 @@ class AdminMenuItemSerializer(serializers.ModelSerializer):
             "image",
             "image_url",
             "is_available",
+            "is_popular",
             "sort_order",
             "created_at",
         )

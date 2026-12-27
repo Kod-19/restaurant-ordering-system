@@ -157,6 +157,7 @@ def test_admin_menu_item_crud_and_settings(admin_client):
             "description": "Fresh tilapia",
             "price_pesewas": 8500,
             "is_available": True,
+            "is_popular": True,
         },
         format="json",
     )
@@ -170,6 +171,7 @@ def test_admin_menu_item_crud_and_settings(admin_client):
     )
     assert toggle_resp.status_code == 200
     assert toggle_resp.data["is_available"] is False
+    assert toggle_resp.data["is_popular"] is True
 
     RestaurantSettings.objects.create(name="Mama Esi's Kitchen", is_open=True)
     settings_resp = admin_client.patch(

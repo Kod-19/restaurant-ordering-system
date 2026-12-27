@@ -80,6 +80,7 @@ class Command(BaseCommand):
                         "price_pesewas": price_pesewas,
                         "sort_order": item_order,
                         "is_available": True,
+                        "is_popular": item_order <= 4,
                     },
                 )
                 if item_created:

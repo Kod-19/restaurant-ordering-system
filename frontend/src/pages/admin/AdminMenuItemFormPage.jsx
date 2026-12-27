@@ -15,6 +15,7 @@ export function AdminMenuItemFormPage() {
   const [description, setDescription] = useState("");
   const [priceCedis, setPriceCedis] = useState("");
   const [isAvailable, setIsAvailable] = useState(true);
+  const [isPopular, setIsPopular] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -37,6 +38,7 @@ export function AdminMenuItemFormPage() {
       setDescription(existingItem.description || "");
       setPriceCedis((existingItem.price_pesewas / 100).toFixed(2));
       setIsAvailable(Boolean(existingItem.is_available));
+      setIsPopular(Boolean(existingItem.is_popular));
     }
   }, [existingItem]);
 
@@ -55,6 +57,7 @@ export function AdminMenuItemFormPage() {
     formData.append("description", description.trim());
     formData.append("price_pesewas", String(parsedPrice));
     formData.append("is_available", String(isAvailable));
+    formData.append("is_popular", String(isPopular));
     if (imageFile) {
       formData.append("image", imageFile);
     }
@@ -173,6 +176,15 @@ export function AdminMenuItemFormPage() {
             onChange={(e) => setIsAvailable(e.target.checked)}
           />
           <span>Available for ordering</span>
+        </label>
+
+        <label className="flex items-center gap-2 text-sm cursor-pointer">
+          <input
+            type="checkbox"
+            checked={isPopular}
+            onChange={(e) => setIsPopular(e.target.checked)}
+          />
+          <span>Show as a popular dish</span>
         </label>
 
         <button

@@ -18,7 +18,9 @@ export function HomePage() {
     queryFn: api.getMenu,
   });
 
-  const featured = (categories || []).flatMap((cat) => cat.items).slice(0, 4);
+  const featured = (categories || [])
+    .flatMap((cat) => cat.items)
+    .filter((item) => item.is_popular);
   const getCartQty = (id) =>
     cartItems.find((entry) => entry.id === id)?.quantity || 0;
 
@@ -124,7 +126,9 @@ export function HomePage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-surface border rounded-lg overflow-hidden flex flex-col justify-between"
+                  className={`bg-surface border rounded-lg overflow-hidden flex flex-col justify-between ${
+                    item.is_available ? "" : "grayscale opacity-60"
+                  }`}
                 >
                   <div>
                     <DishImage
@@ -135,7 +139,14 @@ export function HomePage() {
 
                     <div className="p-4 pb-2">
                       <div className="flex items-start justify-between gap-3">
-                        <h3 className="font-semibold text-text">{item.name}</h3>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-text">{item.name}</h3>
+                          {!item.is_available && (
+                            <span className="px-2 py-1 rounded-full bg-surface-muted text-danger text-xs font-semibold">
+                              Sold out
+                            </span>
+                          )}
+                        </div>
                         <span className="font-mono font-bold text-base text-accent tabular-nums whitespace-nowrap">
                           {formatMoney(item.price_pesewas)}
                         </span>
@@ -149,7 +160,15 @@ export function HomePage() {
                   </div>
 
                   <div className="p-4 pt-2">
-                    {qty === 0 ? (
+                    {!item.is_available ? (
+                      <button
+                        type="button"
+                        disabled
+                        className="px-4 min-h-[44px] rounded-md border bg-surface-muted text-sm font-medium text-text-muted cursor-not-allowed"
+                      >
+                        Sold out
+                      </button>
+                    ) : qty === 0 ? (
                       <button
                         type="button"
                         onClick={() => addItem(item)}

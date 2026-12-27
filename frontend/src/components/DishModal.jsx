@@ -19,6 +19,7 @@ export function DishModal({ dish, onClose, onAdd }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!dish.is_available) return;
     onAdd(dish, quantity, note);
     onClose();
   };
@@ -45,6 +46,9 @@ export function DishModal({ dish, onClose, onAdd }) {
               <h2 id="dish-modal-title" className="text-lg font-semibold text-text">
                 {dish.name}
               </h2>
+              {!dish.is_available && (
+                <p className="text-sm font-semibold text-danger">Sold out</p>
+              )}
               <p className="text-sm font-semibold text-accent">
                 {formatMoney(dish.price_pesewas)}
               </p>
@@ -107,9 +111,12 @@ export function DishModal({ dish, onClose, onAdd }) {
 
             <button
               type="submit"
-              className="flex-1 min-h-[44px] px-4 rounded-md bg-accent text-white text-sm font-medium hover:bg-accent-hover cursor-pointer"
+              disabled={!dish.is_available}
+              className="flex-1 min-h-[44px] px-4 rounded-md bg-accent text-white text-sm font-medium hover:bg-accent-hover cursor-pointer disabled:bg-surface-muted disabled:text-text-muted disabled:cursor-not-allowed"
             >
-              Add · {formatMoney(dish.price_pesewas * quantity)}
+              {dish.is_available
+                ? `Add · ${formatMoney(dish.price_pesewas * quantity)}`
+                : "Sold out"}
             </button>
           </div>
         </form>

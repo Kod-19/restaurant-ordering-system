@@ -22,8 +22,7 @@ export function AdminMenuPage() {
   });
 
   const toggleMutation = useMutation({
-    mutationFn: ({ id, is_available }) =>
-      adminApi.updateMenuItem(id, { is_available }),
+    mutationFn: (payload) => adminApi.updateMenuItem(payload.id, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-menu"] });
     },
@@ -117,6 +116,23 @@ export function AdminMenuPage() {
               </div>
 
               <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    toggleMutation.mutate({
+                      id: item.id,
+                      is_popular: !item.is_popular,
+                    })
+                  }
+                  className={`px-3 min-h-[40px] rounded-md border text-xs font-medium cursor-pointer ${
+                    item.is_popular
+                      ? "bg-accent text-white border-accent"
+                      : "bg-surface text-text-muted"
+                  }`}
+                >
+                  {item.is_popular ? "Popular" : "Set popular"}
+                </button>
+
                 <button
                   type="button"
                   onClick={() =>

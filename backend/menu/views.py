@@ -15,11 +15,9 @@ from .serializers import (
 
 class PublicMenuView(APIView):
     def get(self, request):
-        available_items = MenuItem.objects.filter(is_available=True).order_by(
-            "sort_order", "name"
-        )
+        items = MenuItem.objects.all().order_by("sort_order", "name")
         categories = Category.objects.prefetch_related(
-            Prefetch("items", queryset=available_items)
+            Prefetch("items", queryset=items)
         ).order_by("sort_order", "name")
         serializer = PublicCategorySerializer(
             categories, many=True, context={"request": request}

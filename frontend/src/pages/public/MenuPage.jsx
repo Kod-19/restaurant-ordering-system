@@ -182,17 +182,28 @@ export function MenuPage() {
                     return (
                       <div
                         key={item.id}
-                        onClick={() => setSelectedDish(item)}
-                        className="bg-surface border rounded-lg p-4 flex gap-4 cursor-pointer hover:bg-surface-muted/40"
+                        onClick={() => item.is_available && setSelectedDish(item)}
+                        className={`bg-surface border rounded-lg p-4 flex gap-4 ${
+                          item.is_available
+                            ? "cursor-pointer hover:bg-surface-muted/40"
+                            : "grayscale opacity-60 cursor-not-allowed"
+                        }`}
                       >
                         <DishImage item={item} />
 
                         <div className="flex-1 flex flex-col justify-between min-w-0">
                           <div>
                             <div className="flex items-start justify-between gap-2">
-                              <h3 className="font-medium text-text">
-                                {item.name}
-                              </h3>
+                              <div className="flex items-center gap-2">
+                                <h3 className="font-medium text-text">
+                                  {item.name}
+                                </h3>
+                                {!item.is_available && (
+                                  <span className="px-2 py-1 rounded-full bg-surface-muted text-danger text-xs font-semibold">
+                                    Sold out
+                                  </span>
+                                )}
+                              </div>
                               <span className="font-semibold text-text whitespace-nowrap">
                                 {formatMoney(item.price_pesewas)}
                               </span>
@@ -205,7 +216,15 @@ export function MenuPage() {
                           </div>
 
                           <div className="mt-3" onClick={(e) => e.stopPropagation()}>
-                            {qty === 0 ? (
+                            {!item.is_available ? (
+                              <button
+                                type="button"
+                                disabled
+                                className="px-4 min-h-[44px] rounded-md border bg-surface-muted text-sm font-medium text-text-muted cursor-not-allowed"
+                              >
+                                Sold out
+                              </button>
+                            ) : qty === 0 ? (
                               <button
                                 type="button"
                                 onClick={() => addItem(item)}

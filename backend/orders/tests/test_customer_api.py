@@ -27,6 +27,7 @@ def seed_data(db, settings):
         name="Jollof Rice & Chicken",
         price_pesewas=6500,
         is_available=True,
+        is_popular=True,
         sort_order=1,
     )
     sold_out = MenuItem.objects.create(
@@ -40,13 +41,17 @@ def seed_data(db, settings):
 
 
 @pytest.mark.django_db
-def test_public_menu_excludes_unavailable_items(api_client, seed_data):
+def test_public_menu_keeps_sold_out_items(api_client, seed_data):
     response = api_client.get("/api/menu/")
     assert response.status_code == 200
     assert len(response.data) == 1
     items = response.data[0]["items"]
-    assert len(items) == 1
+    assert len(items) == 2
     assert items[0]["name"] == "Jollof Rice & Chicken"
+    assert items[0]["is_available"] is True
+    assert items[0]["is_popular"] is True
+    assert items[1]["name"] == "Waakye Special"
+    assert items[1]["is_available"] is False
 
 
 @pytest.mark.django_db

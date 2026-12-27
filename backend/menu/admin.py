@@ -10,7 +10,14 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):
-    list_display = ("name", "category", "price_pesewas", "is_available", "sort_order")
-    list_filter = ("category", "is_available")
+    list_display = (
+        "name",
+        "category",
+        "price_pesewas",
+        "is_available",
+        "is_popular",
+        "sort_order",
+    )
+    list_filter = ("category", "is_available", "is_popular")
     search_fields = ("name", "description")
-    list_editable = ("is_available", "sort_order")
+    list_editable = ("is_available", "is_popular", "sort_order")

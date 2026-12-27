@@ -22,6 +22,7 @@ class MenuItem(models.Model):
     price_pesewas = models.PositiveIntegerField()
     image = models.ImageField(upload_to="menu/", blank=True)
     is_available = models.BooleanField(default=True)
+    is_popular = models.BooleanField(default=False)
     sort_order = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
 
