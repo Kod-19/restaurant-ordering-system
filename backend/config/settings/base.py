@@ -11,7 +11,7 @@ env = environ.Env(
 
 env_file = BASE_DIR / ".env"
 if env_file.exists():
-    environ.Env.read_env(env_file)
+    environ.Env.read_env(env_file, encoding="utf-8-sig")
 
 SECRET_KEY = env("DJANGO_SECRET_KEY", default="insecure-dev-key-change-me")
 DEBUG = env("DJANGO_DEBUG")
